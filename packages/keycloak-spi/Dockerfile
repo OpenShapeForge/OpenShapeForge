@@ -2,7 +2,7 @@
 # in particular floats across Maven patch and base-OS releases, so the tag alone
 # does not describe the bytes a rebuild pulls. Dependabot's docker ecosystem
 # (.github/dependabot.yml) bumps the tag and the digest together.
-FROM maven:3.9-eclipse-temurin-17@sha256:1ed5d1f54416b706707b4f3238f63a20bb06aab27c6d240090a2bb9ad895ed45 AS builder
+FROM maven:3.10.0-eclipse-temurin-27@sha256:a83dca2f65c72ace081f55a63231adbd6d88741caa4fdc68f7d5c9e450d1070c AS builder
 WORKDIR /build
 
 # Third-party provider jars, fetched and checksum-verified in the builder stage

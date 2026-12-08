@@ -183,6 +183,7 @@ describe("shipped integration and API-key catalog", () => {
       // service would then refuse — or, worse, the reverse.
       const roles = ["Platform.ApiKeys.Manage"];
       if (ISSUER_OPERATIONS.has(operation.key)) roles.push("Platform.ApiKeys.IntegrationCreate");
+      if (["api-keys.list-approved-integrations", "api-keys.issue-credential"].includes(operation.key)) roles.push("Platform.ApiKeys.ProfileIssue");
       const auth = PROFILE_ADMIN_OPERATIONS.has(operation.key)
         ? { mode: "session" as const, roles: ["Organization.Security.Manage"], roleGroups: [roles] }
         : { mode: "session" as const, roles };

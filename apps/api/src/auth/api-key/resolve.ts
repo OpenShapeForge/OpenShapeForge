@@ -178,7 +178,7 @@ export async function resolveApiKeySession(
     // an Operation is in flight (db/migrations/record-actions.ts,
     // `app.record_action_principal_live`). Neither is the secret.
     appPrincipal: { integrationId: key.integrationId, credentialId: key.keyId,
-      ...(browser && { browserEndpoints: key.restrictions.allowedEndpoints }),
+      ...((browser || key.restrictions.scopedProfile) && { allowedEndpoints: key.restrictions.allowedEndpoints }),
     },
   };
 }

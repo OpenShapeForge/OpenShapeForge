@@ -325,6 +325,7 @@ function projectIntegration(integration: ListedIntegration): ProjectedIntegratio
     allowedIps: integration.allowedIps,
     allowedOrigins: integration.allowedOrigins,
     allowedEndpoints: integration.allowedEndpoints,
+    ...(integration.scopedProfile ? { scopedProfile: true } : {}),
     credentialCount: integration.keyCount,
     activeCredentialCount: integration.activeKeyCount,
     createdAt: integration.createdAt.toISOString(),
@@ -688,6 +689,7 @@ const HANDLERS: Record<string, ModuleOperationHandler> = {
     try {
       const value = await createIntegrationProfile(resolved.deps, resolved.session, {
         displayName: text(input.displayName),
+        ...restrictionInput(input, true),
       });
       return { value };
     } catch (error) {

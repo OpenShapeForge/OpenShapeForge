@@ -19,6 +19,7 @@
  * credential is real, live, and whose. Role resolution happens against Keycloak
  * afterwards.
  */
+import { AsyncLocalStorage } from "node:async_hooks";
 import { sql } from "kysely";
 import type { OpenShapeForgeDatabase } from "../../db/connection.js";
 import { withCredentialResolutionSession } from "../../db/session.js";
@@ -82,6 +83,7 @@ type IntegrationRow = {
   allowed_ips: unknown;
   allowed_origins: unknown;
   allowed_endpoints: unknown;
+  scoped_profile: boolean;
 };
 
 /** Only an explicitly stored empty array opts into a role-free session. */
@@ -117,12 +119,22 @@ export function parseRoleSubset(value: unknown): string[] | null {
   return roles.length > 0 ? roles : null;
 }
 
+// A single incoming request may cross both the global route fence and the session
+// resolver. Share only the lookup performed for this exact credential and database.
+type RequestLookup = { db: OpenShapeForgeDatabase; lookupId: string; secret: string; result: ApiKeyLookupResult };
+const requestLookup = new AsyncLocalStorage<RequestLookup>();
+export function withApiKeyLookup(lookup: RequestLookup, next: () => void): void {
+  requestLookup.run(lookup, next);
+}
+
 export async function resolveApiKey(
   db: OpenShapeForgeDatabase,
   lookupId: string,
   secret: string,
   now: Date = new Date(),
 ): Promise<ApiKeyLookupResult> {
+  const cached = requestLookup.getStore();
+  if (cached?.db === db && cached.lookupId === lookupId && cached.secret === secret) return cached.result;
   const tenantResult = await sql<{ tenant_id: string | null }>`
     select app.api_key_tenant(${lookupId}) as tenant_id
   `.execute(db);
@@ -164,6 +176,7 @@ export async function resolveApiKey(
       select keycloak_client_id, display_name, status, granted_roles,
              updated_at::text || '|' || granted_roles::text as roles_version,
              client_secret_ciphertext, client_secret_key_id, client_secret_algorithm,
+             scoped_profile,
              allowed_ips, allowed_origins, allowed_endpoints
         from platform.api_key_integrations
        where id = ${row.integration_id}
@@ -204,6 +217,7 @@ export async function resolveApiKey(
         allowedIps: storedList(integration.allowed_ips),
         allowedOrigins: storedList(integration.allowed_origins),
         allowedEndpoints: storedList(integration.allowed_endpoints),
+        scopedProfile: integration.scoped_profile,
       },
     },
   };

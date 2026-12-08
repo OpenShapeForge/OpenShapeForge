@@ -105,7 +105,7 @@ export type VerifiedAppPrincipal = {
    * fence has to guess about, and it is never read from request input.
    */
   credentialId: string;
-  browserEndpoints?: readonly string[];
+  allowedEndpoints?: readonly string[];
 };
 
 export type TrustedSessionContext = {

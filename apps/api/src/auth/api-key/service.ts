@@ -52,6 +52,9 @@ import {
   API_KEY_MANAGE_ROLE,
   ApiKeyAuthorizationError,
   assertMayCreateIntegration,
+  assertMayIssueProfileKey,
+  PROFILE_ISSUE_ROLE,
+  INTEGRATION_KEY_CREATE_ROLE,
   assertMayGrantRoles,
   assertMayManageApiKeys,
   type CeilingSession,
@@ -291,7 +294,7 @@ export async function createIntegrationProfile(
   now: Date = new Date(),
 ): Promise<{ integrationId: string; displayName: string }> {
   assertMayManageIntegrationProfiles(session);
-  const created = await provisionIntegration(deps, session, { ...input, roles: [] }, null, now);
+  const created = await provisionIntegration(deps, session, { ...input, roles: [] }, null, now, input.allowedEndpoints != null);
   return { integrationId: created.integrationId, displayName: created.integration.displayName };
 }
 
@@ -303,6 +306,7 @@ async function provisionIntegration(
     roleSubset: string[] | null;
   }) | null,
   now: Date,
+  scopedProfile = false,
 ): Promise<Pick<CreatedIntegration, "integrationId" | "integration">> {
   if (input.roles.length === 0 && !deps.admin.hasApiAudience) {
     throw new ApiKeyValidationError("Role-free integrations require a configured API verifier audience.");
@@ -324,11 +328,11 @@ async function provisionIntegration(
     await sql`
       insert into platform.api_key_integrations
         (id, tenant_id, display_name, keycloak_client_id, status, granted_roles,
-         allowed_ips, allowed_origins, allowed_endpoints, created_by, created_at, updated_at)
+         allowed_ips, allowed_origins, allowed_endpoints, scoped_profile, created_by, created_at, updated_at)
       values
         (${integrationId}, ${session.tenantId}, ${displayName}, ${keycloakClientId},
          'pending', ${jsonbLiteral(input.roles)}, ${storedRestriction(restrictions.allowedIps)},
-         ${storedRestriction(restrictions.allowedOrigins)}, ${storedRestriction(restrictions.allowedEndpoints)},
+         ${storedRestriction(restrictions.allowedOrigins)}, ${storedRestriction(restrictions.allowedEndpoints)}, ${scopedProfile},
          ${session.userId}, ${now}, ${now})
     `.execute(trx);
   }, { independent: true });
@@ -558,6 +562,11 @@ async function discardRealmClient(
   }
 }
 
+function requiresScopedProfile(session: ProvisioningSession): boolean {
+  return session.roles.includes(PROFILE_ISSUE_ROLE) && !session.roles.includes(INTEGRATION_KEY_CREATE_ROLE)
+    && !session.roles.includes(API_KEY_MANAGE_ROLE);
+}
+
 /**
  * Take the integration's row lock, tenant-fenced, before deciding anything
  * about the keys under it.
@@ -581,12 +590,14 @@ async function discardRealmClient(
  * defense-in-depth the generated engine applies, and it keeps the lock from
  * ever being taken on another tenant's row even if a policy were relaxed.
  */
+
 type LockedIntegration = {
   id: string;
   status: string;
   granted_roles: unknown;
   keycloak_client_id: string;
   approved_issuer_identity_ids: unknown;
+  scoped_profile: boolean;
 };
 
 async function lockIntegration(
@@ -595,7 +606,7 @@ async function lockIntegration(
   integrationId: string,
 ): Promise<LockedIntegration | undefined> {
   const found = await sql<LockedIntegration>`
-    select id, status, granted_roles, keycloak_client_id, approved_issuer_identity_ids
+    select id, status, granted_roles, keycloak_client_id, approved_issuer_identity_ids, scoped_profile
       from platform.api_key_integrations
      where id = ${integrationId}
        and tenant_id = ${tenantId}
@@ -628,7 +639,7 @@ export async function listApprovedIntegrations(
   session: ProvisioningSession,
   query: { first?: number; after?: string },
 ): Promise<{ integrations: { integrationId: string; displayName: string }[]; nextCursor: string | null }> {
-  assertMayCreateIntegration(session);
+  assertMayIssueProfileKey(session);
   const first = boundedFirst(query.first ?? 25);
   return withSession(deps, session, async (trx) => {
     const result = await sql<{ integrationId: string; displayName: string }>`
@@ -637,6 +648,7 @@ export async function listApprovedIntegrations(
        where i.tenant_id = ${session.tenantId}
          and i.status = 'active'
          and i.granted_roles = '[]'::jsonb
+         and (${!requiresScopedProfile(session)} or i.scoped_profile)
          and ${approvedIssuer(session, sql`i.approved_issuer_identity_ids`)}
          ${query.after ? sql`and i.id > ${query.after}::uuid` : sql``}
        order by i.id
@@ -724,7 +736,7 @@ export async function issueKey(
 ): Promise<CreatedApiKey> {
   const manager = session.roles.includes(API_KEY_MANAGE_ROLE);
   if (manager) assertMayManageApiKeys(session);
-  else assertMayCreateIntegration(session);
+  else assertMayIssueProfileKey(session);
   const roleSubset = roleSubsetOrThrow(input.roleSubset);
   if (!manager && roleSubset) {
     throw new ApiKeyAuthorizationError("An approved integration credential uses the profile's operation grants.");
@@ -749,7 +761,7 @@ export async function issueKey(
       throw new ApiKeyNotFoundError(manager ? "No such active integration." : "No such approved integration.");
     }
     if (Array.isArray(parent.approved_issuer_identity_ids)) {
-      if (!Array.isArray(parent.granted_roles) || parent.granted_roles.length !== 0) {
+      if ((requiresScopedProfile(session) && !parent.scoped_profile) || !Array.isArray(parent.granted_roles) || parent.granted_roles.length !== 0) {
         throw new ApiKeyNotFoundError("No such approved integration.");
       }
       const approval = await sql<{ approved: boolean }>`
@@ -1075,6 +1087,7 @@ export type ListedIntegration = {
   allowedOrigins: string[];
   /** Endpoints a browser key may call; empty means none. */
   allowedEndpoints: string[];
+  scopedProfile?: boolean;
   createdAt: Date;
   updatedAt: Date;
   keyCount: number;
@@ -1090,6 +1103,7 @@ type IntegrationRow = {
   allowed_ips: unknown;
   allowed_origins: unknown;
   allowed_endpoints: unknown;
+  scoped_profile: boolean;
   created_at: Date;
   updated_at: Date;
   key_count: string | number;
@@ -1106,7 +1120,7 @@ type IntegrationRow = {
  */
 function integrationMetadataColumns(now: Date) {
   return sql`
-    i.id, i.display_name, i.status, i.granted_roles, i.allowed_ips, i.allowed_origins, i.allowed_endpoints,
+    i.id, i.display_name, i.status, i.granted_roles, i.allowed_ips, i.allowed_origins, i.allowed_endpoints, i.scoped_profile,
     i.created_at, i.updated_at,
     count(k.id) as key_count,
     count(k.id) filter (
@@ -1135,6 +1149,7 @@ function listedIntegration(row: IntegrationRow): ListedIntegration {
     allowedIps: storedList(row.allowed_ips),
     allowedOrigins: storedList(row.allowed_origins),
     allowedEndpoints: storedList(row.allowed_endpoints),
+    ...(row.scoped_profile ? { scopedProfile: true } : {}),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     // Postgres counts arrive as bigint, which the driver hands back as text.
@@ -1352,7 +1367,7 @@ export type UpdateIntegrationRestrictionsInput = {
   allowedIps?: string[] | null;
   /** The complete new web sites. Omitted: unchanged; empty: a server key again. */
   allowedOrigins?: string[] | null;
-  /** The complete new browser endpoints. Omitted: unchanged; empty: none. */
+  /** The complete new endpoints for browser keys and explicitly scoped profiles. Omitted: unchanged; empty: none. */
   allowedEndpoints?: string[] | null;
 };
 
@@ -1381,6 +1396,7 @@ export async function updateIntegrationRestrictions(
     if (!locked || locked.status === "pending") {
       throw new ApiKeyNotFoundError("No such integration in this organization.");
     }
+    if (locked.scoped_profile) assertMayManageIntegrationProfiles(session);
     const previousRow = (await sql<{ allowed_ips: unknown; allowed_origins: unknown; allowed_endpoints: unknown }>`
       select allowed_ips, allowed_origins, allowed_endpoints
         from platform.api_key_integrations
@@ -1409,7 +1425,7 @@ export async function updateIntegrationRestrictions(
       aggregateType: API_KEY_INTEGRATION_AGGREGATE,
       aggregateId: input.integrationId,
       eventType: "api_key_integration_restrictions_changed",
-      payload: { previous, ...next, actor: session.userId },
+      payload: { previous, ...next, scopedProfile: locked.scoped_profile, actor: session.userId },
     });
     const result = await sql<IntegrationRow>`
       select ${integrationMetadataColumns(now)}

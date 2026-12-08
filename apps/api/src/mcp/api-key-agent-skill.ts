@@ -2,6 +2,7 @@
 import {
   API_KEY_MANAGE_ROLE,
   INTEGRATION_KEY_CREATE_ROLE,
+  PROFILE_ISSUE_ROLE,
   PERSONAL_KEY_CREATE_ROLE,
   PERSONAL_KEY_ROLE,
 } from "../auth/api-key/ceiling.js";
@@ -52,7 +53,7 @@ export const API_KEY_AGENT_SKILL_MODULE: RuntimeModule = {
   name: "api-key-agent-skill",
   agentSkills: [{
     path: "osf/implementing-api-keys",
-    roles: [API_KEY_MANAGE_ROLE, INTEGRATION_KEY_CREATE_ROLE, PERSONAL_KEY_ROLE, PERSONAL_KEY_CREATE_ROLE],
+    roles: [API_KEY_MANAGE_ROLE, INTEGRATION_KEY_CREATE_ROLE, PROFILE_ISSUE_ROLE, PERSONAL_KEY_ROLE, PERSONAL_KEY_CREATE_ROLE],
     files: { "SKILL.md": { text: skill, mimeType: "text/markdown" } },
   }],
 };

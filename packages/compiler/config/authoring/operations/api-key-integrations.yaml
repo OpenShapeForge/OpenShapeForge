@@ -148,8 +148,12 @@ operations:
                 allowedEndpoints:
                   type: array
                   items: { type: string }
-                  description: The only endpoints a browser key may call, as "<GET|POST> /api/<path>". Empty means none.
+                  description: The endpoints allowed for browser keys and explicitly scoped integration profiles, as "<GET|POST> /api/<path>". Empty means none.
                   x-osf-i18n: { title: { en: Allowed endpoints, nl: Toegestane endpoints } }
+                scopedProfile:
+                  type: boolean
+                  description: True when the REST ceiling also applies to server calls.
+                  x-osf-i18n: { title: { en: Restricted server profile, nl: Begrensd serverprofiel } }
                 credentialCount:
                   type: integer
                   minimum: 0
@@ -433,8 +437,8 @@ operations:
             x-osf-i18n:
               title: { en: Allowed endpoints, nl: Toegestane endpoints }
               description:
-                en: For keys with web sites. One per line, such as GET /api/rest/v1/relations. Nothing else can be called.
-                nl: Voor sleutels met websites. Eén per regel, zoals GET /api/rest/v1/relations. Verder kan niets worden aangeroepen.
+                en: For browser keys and scoped integration profiles. One per line, such as GET /api/rest/v1/relations. Nothing else can be called.
+                nl: Voor browsersleutels en begrensde integratieprofielen. Eén per regel, zoals GET /api/rest/v1/relations. Verder kan niets worden aangeroepen.
     output:
       schema:
         type: object
@@ -478,7 +482,7 @@ operations:
               allowedEndpoints:
                 type: array
                 items: { type: string }
-                description: The only endpoints a browser key may call, as "<GET|POST> /api/<path>". Empty means none.
+                description: The endpoints allowed for browser keys and explicitly scoped integration profiles, as "<GET|POST> /api/<path>". Empty means none.
                 x-osf-i18n: { title: { en: Allowed endpoints, nl: Toegestane endpoints } }
               createdAt:
                 type: string
@@ -539,6 +543,12 @@ operations:
         required: [displayName]
         properties:
           displayName: { type: string, minLength: 1, maxLength: 200 }
+          allowedEndpoints:
+            type: array
+            maxItems: 50
+            uniqueItems: true
+            items: { type: string, minLength: 10, maxLength: 300 }
+            description: Server-side REST method and path ceiling, intersected with operation and record permissions. An explicit empty list allows only reading the projected OpenAPI document.
     output:
       schema: &profileSummary
         type: object
@@ -616,7 +626,7 @@ operations:
             type: array
             items: *profileSummary
           nextCursor: { type: [string, 'null'], format: uuid }
-    auth: &integrationCreateAuth { mode: session, roles: [Platform.ApiKeys.Manage, Platform.ApiKeys.IntegrationCreate] }
+    auth: &profileIssueAuth { mode: session, roles: [Platform.ApiKeys.Manage, Platform.ApiKeys.IntegrationCreate, Platform.ApiKeys.ProfileIssue] }
     tenancy: { mode: required }
     effects: { data: read, external: none }
     reliability: { idempotency: { mode: natural } }
@@ -659,7 +669,7 @@ operations:
             format: uuid
             x-osf-i18n: { title: { en: Integration, nl: Integratie } }
           credential: *mintedCredential
-    auth: *integrationCreateAuth
+    auth: *profileIssueAuth
     tenancy: { mode: required }
     effects: { data: write, external: none }
     reliability: { idempotency: { mode: none } }
@@ -843,8 +853,8 @@ operations:
             x-osf-i18n:
               title: { en: Allowed endpoints, nl: Toegestane endpoints }
               description:
-                en: For keys with web sites. One per line, such as GET /api/rest/v1/relations. Nothing else can be called.
-                nl: Voor sleutels met websites. Eén per regel, zoals GET /api/rest/v1/relations. Verder kan niets worden aangeroepen.
+                en: For browser keys and scoped integration profiles. One per line, such as GET /api/rest/v1/relations. Nothing else can be called.
+                nl: Voor browsersleutels en begrensde integratieprofielen. Eén per regel, zoals GET /api/rest/v1/relations. Verder kan niets worden aangeroepen.
     output: { schema: *integration }
     auth: *manageAuth
     tenancy: { mode: required }

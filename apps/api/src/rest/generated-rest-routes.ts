@@ -436,7 +436,7 @@ export function registerGeneratedRestRoutes(
       const session = await resolveSessionContext(headers, { db: options.db, mcpAppResource: true });
       if (!session.tenantId || !session.userId) throw new HttpError(401, "UNAUTHENTICATED", "Invalid credential.");
       return project((id, method, path) => {
-        const endpoints = session.appPrincipal?.browserEndpoints;
+        const endpoints = session.appPrincipal?.allowedEndpoints;
         if (endpoints && !endpointAllowed(endpoints, method.toUpperCase() + " " + path, true)) return false;
         const plugin = plugins.get(id);
         if (plugin) return plugin.auth.mode === "custom" || plugin.auth.mode === "capability" || operationAuthorizationAllowsOffer(plugin, session);

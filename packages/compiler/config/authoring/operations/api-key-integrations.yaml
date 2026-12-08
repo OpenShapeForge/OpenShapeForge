@@ -150,7 +150,10 @@ operations:
                   items: { type: string }
                   description: The endpoints allowed for browser keys and explicitly scoped integration profiles, as "<GET|POST> /api/<path>". Empty means none.
                   x-osf-i18n: { title: { en: Allowed endpoints, nl: Toegestane endpoints } }
-                scopedProfile: { type: boolean, description: True when the REST ceiling also applies to server calls. }
+                scopedProfile:
+                  type: boolean
+                  description: True when the REST ceiling also applies to server calls.
+                  x-osf-i18n: { title: { en: Restricted server profile, nl: Begrensd serverprofiel } }
                 credentialCount:
                   type: integer
                   minimum: 0

@@ -30,7 +30,7 @@ import {
   entityPluginOperationContracts,
   invokeOperation,
   listOperationContracts,
-  requireOperationAuthorization,
+  operationAuthorizationAllowsOffer,
   runtimeDefinition,
   runtimeOperationError,
   type BoundOperation,
@@ -48,14 +48,7 @@ export function runtimeStaticOperationRegistrations(
     const definition = runtimeDefinition(entry);
     return {
       definition,
-      available: (session) => {
-        try {
-          requireOperationAuthorization(entry.operation, session);
-          return true;
-        } catch {
-          return false;
-        }
-      },
+      available: (session) => operationAuthorizationAllowsOffer(entry.operation, session),
       execute: async (session, request, options): Promise<RuntimeOperationExecutionResult> => {
         options?.signal?.throwIfAborted();
         const input = { ...(request.input ?? {}) };

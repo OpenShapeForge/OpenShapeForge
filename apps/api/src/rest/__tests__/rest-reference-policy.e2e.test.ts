@@ -36,7 +36,7 @@ describe("REST transport: operation-written references", () => {
       const target = (identity: Identity) => createRow(referenceTarget(reference), identity);
 
       test(`${table.source!.rest!.basePath}: ${field} is written by ${writers.join(", ")} only — filtered and checked by its declared writers`, async () => {
-        const spec = await rest(null, "GET", REST_OPENAPI_PATH);
+        const spec = await rest(tenantA, "GET", REST_OPENAPI_PATH);
         expect(spec.status).toBe(200);
         const bodySchema = (operation: "post" | "patch", path: string) => {
           const ref = spec.body.paths[path][operation].requestBody.content["application/json"].schema.$ref as string;

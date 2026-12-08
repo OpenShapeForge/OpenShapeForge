@@ -484,10 +484,25 @@ describe("rich generated REST OpenAPI", () => {
 
   it("links each REST projection to its canonical operation contract", () => {
     const generated = spec();
-    expect(generated.paths["/api/rest/v1/relations"]?.get)
-      .toHaveProperty("x-osf-operation-id", "Relation.list");
-    expect(generated.paths["/api/rest/v1/relations/{id}"]?.patch)
-      .toHaveProperty("x-osf-operation-id", "Relation.update");
+    const expected = new Map([
+      ["GET /api/rest/v1/relations", "Relation.list"],
+      ["POST /api/rest/v1/relations", "Relation.create"],
+      ["GET /api/rest/v1/relations/{id}", "Relation.get"],
+      ["PATCH /api/rest/v1/relations/{id}", "Relation.update"],
+      ["DELETE /api/rest/v1/relations/{id}", "Relation.delete"],
+    ]);
+    const projected = new Map<string, string>();
+    for (const [path, item] of Object.entries(generated.paths)) {
+      if (!path.startsWith("/api/rest/v1/")) continue;
+      for (const [method, operation] of Object.entries(item)) {
+        if (method === "parameters") continue;
+        if (!("x-osf-operation-id" in operation) || typeof operation["x-osf-operation-id"] !== "string") {
+          throw new Error(`Missing operation ID on ${method} ${path}`);
+        }
+        projected.set(method.toUpperCase() + " " + path, operation["x-osf-operation-id"]);
+      }
+    }
+    expect(projected).toEqual(expected);
   });
 
   it("documents canonical data and operation-offer envelopes", () => {

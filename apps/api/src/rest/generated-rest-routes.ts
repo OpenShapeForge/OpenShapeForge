@@ -47,6 +47,11 @@ import { pluginEntityTransportInput } from "../operations/entity/transport-input
 import { HttpError, toHttpError } from "./http-error.js";
 import { serializeGeneratedRestRow } from "./serialize-generated-row.js";
 
+import { getEntityOperationContracts } from "../operations/entity/runtime.js";
+import { listOperationContracts, operationAuthorizationAllowsOffer } from "../operations/runtime.js";
+import { sessionMayInvoke } from "../operations/entity/catalog.js";
+import { createOpenApiProjection } from "./project-openapi.js";
+import { endpointAllowed } from "../auth/api-key/restrictions.js";
 import { registerRestDocs } from "./rest-docs.js";
 // Re-exported so existing import sites keep working.
 export { REST_MOUNT_PATH, REST_OPENAPI_PATH } from "./rest-paths.js";
@@ -396,7 +401,7 @@ export function registerGeneratedRestRoutes(
   );
 
   // The generated spec is a build artifact of the same manifest that drives
-  // these routes; serve it unauthenticated like the health endpoints.
+  // these routes; apply structural adjustments once before projecting per request.
   const projectedSpec = structuredClone(openApiSpec);
   projectedSpec.info.version = API_BUILD_IDENTITY.version;
   const schemas = projectedSpec.components.schemas as Record<string, Record<string, unknown>>;
@@ -415,7 +420,34 @@ export function registerGeneratedRestRoutes(
       if (path) delete path.post;
     }
   }
-  app.get(REST_OPENAPI_PATH, async () => projectedSpec);
+  const entities = new Map(getEntityOperationContracts().map(operation => [operation.id, operation]));
+  const plugins = new Map(listOperationContracts().map(operation => [operation.key, operation]));
+  const tables = new Map(restTables.map(table => [table.source.authoringEntityName, table]));
+  const project = createOpenApiProjection(projectedSpec);
+  const publicDocument = project(id => plugins.get(id)?.auth.mode === "public");
+  app.get(REST_OPENAPI_PATH, async (request, reply) => {
+    reply.header("Cache-Control", "private, no-store").header("Vary", "Authorization");
+    const headers = headersFromFastify(request.headers);
+    if (!headers.has("authorization") && !headers.has("x-openshapeforge-context-signature")) return publicDocument;
+    try {
+      if (headers.has("authorization") && !/^Bearer [^\s]+$/i.test(headers.get("authorization") ?? "")) {
+        throw new HttpError(401, "UNAUTHENTICATED", "Invalid bearer credential.");
+      }
+      const session = await resolveSessionContext(headers, { db: options.db, mcpAppResource: true });
+      if (!session.tenantId || !session.userId) throw new HttpError(401, "UNAUTHENTICATED", "Invalid credential.");
+      return project((id, method, path) => {
+        const endpoints = session.appPrincipal?.browserEndpoints;
+        if (endpoints && !endpointAllowed(endpoints, method.toUpperCase() + " " + path, true)) return false;
+        const plugin = plugins.get(id);
+        if (plugin) return plugin.auth.mode === "custom" || plugin.auth.mode === "capability" || operationAuthorizationAllowsOffer(plugin, session);
+        const entity = entities.get(id);
+        return !!entity && !entity.withheld && sessionMayInvoke(tables.get(entity.entityName), entity.intent, session);
+      });
+    } catch (error) {
+      const { status, body } = toHttpError(error);
+      return reply.status(status).send(body);
+    }
+  });
 
   registerRestDocs(app, projectedSpec);
 

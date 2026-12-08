@@ -206,15 +206,6 @@ export const generatedOperationToolProjection: OperationToolProjection =
     execute: "osf_execute_operation",
   };
 
-/** Which entity role an operation requires — mirrors the CRUD layer's gate. */
-export const OPERATION_ROLE = {
-  list: "read",
-  get: "read",
-  create: "create",
-  update: "update",
-  delete: "delete",
-} as const;
-
 export const SERVER_INFO = {
   name: "openshapeforge",
   version: API_BUILD_IDENTITY.version,

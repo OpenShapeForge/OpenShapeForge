@@ -492,6 +492,16 @@ export type BoundOperation = {
 };
 type Bound = BoundOperation;
 
+export function operationAuthorizationAllowsOffer(operation: OperationContract, session: TrustedSessionContext | undefined): boolean {
+  try {
+    requireOperationAuthorization(operation, session);
+    return true;
+  } catch (error) {
+    if (error instanceof OperationRefusal) return false;
+    throw error;
+  }
+}
+
 export function requireOperationAuthorization(
   operation: OperationContract,
   session: TrustedSessionContext | undefined,

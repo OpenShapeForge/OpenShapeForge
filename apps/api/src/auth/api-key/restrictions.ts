@@ -252,7 +252,7 @@ export function addressAllowed(allowed: readonly string[], address: string | nul
 }
 
 /** Whether a stamped `<METHOD> <path>` matches one listed endpoint. */
-export function endpointAllowed(allowed: readonly string[], target: string | null): boolean {
+export function endpointAllowed(allowed: readonly string[], target: string | null, documentationTemplate = false): boolean {
   if (!target) return false;
   const [method, rawPath] = target.split(" ", 2);
   if (!method || !rawPath) return false;
@@ -265,6 +265,7 @@ export function endpointAllowed(allowed: readonly string[], target: string | nul
     if (pattern.length !== segments.length) return false;
     return pattern.every((part, index) => {
       const actual = segments[index]!;
+      if (documentationTemplate && /^\{[^/{}]+\}$/.test(actual)) return part.length > 0;
       return part.startsWith(":") ? actual.length > 0 : part === actual;
     });
   });

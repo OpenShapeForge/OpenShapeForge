@@ -12,7 +12,7 @@ Endpoints (`src/roles/api.ts`):
 | --- | --- |
 | `POST/GET /api/graphql` | GraphQL (GraphiQL enabled unless `NODE_ENV=production`) |
 | `/api/rest/v1/<basePath>[/:id]` | Generated REST (entities that opt in via `interfaces.rest`) |
-| `GET /api/rest/openapi.json` | Generated OpenAPI 3.1 spec for the REST surface |
+| `GET /api/rest/openapi.json` | OpenAPI 3.1 operations visible to the caller |
 | `GET /api/health`, `/api/ready`, `/api/metrics` | liveness, readiness, and metrics |
 
 On startup (`onReady`) the API compares the database's applied
@@ -173,7 +173,17 @@ REST-specific semantics:
   repeating the request is safe.
 - **OpenAPI** — `bun run generate` also emits
   `apps/api/src/generated/rest/openapi.json` (always, empty `paths` when no
-  entity opts in), served verbatim at `GET /api/rest/openapi.json`.
+  entity opts in). Use this build artifact for the full static inventory.
+  `GET /api/rest/openapi.json` serves public operations anonymously and resolves
+  bearer credentials for the tenant view. A malformed bearer returns 401.
+  Responses use `Cache-Control: private, no-store` and `Vary: Authorization`.
+  Swagger reloads the document on authorization and logout.
+  Browser keys need an explicit `GET /api/rest/openapi.json` grant and an
+  allowed origin. The document only includes granted operation templates.
+  Runtime authorization still checks the concrete path and record on each call.
+  Control-plane operations require their separate control identity. They and
+  transports without canonical operation IDs (file staging and edit leases)
+  remain in the full build artifact and are omitted from this tenant view.
 
 ## The generated MCP surface
 

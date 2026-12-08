@@ -8,20 +8,10 @@ import { PRIVATE_OUTPUT_TOOL_NAME } from "@openshapeforge/operations";
  * call path. Split out of catalog.ts.
  */
 
-/**
- * Whether the session holds a role permitting `operation` on this table.
- *
- * Read-only mirror of requireEntityOperation() used to decide what to
- * ADVERTISE. It deliberately never throws: a tool the caller cannot use is
- * omitted from the listing, not surfaced as an error.
- */
-import { authorizationProfileDecision } from "../auth/authorization-profile-decision.js";
 import { collectionMutationError } from "../operations/entity/collection-policy.js";
 import { GENERIC_DESCRIBE_TOOL_NAME } from "@openshapeforge/operations";
 import type { DbSessionInput } from "../db/session.js";
-import { entityAdmitsPrincipal } from "../operations/entity/principal-classes.js";
-import type { GeneratedCrudTable } from "../operations/entity/types.js";
-import { getEntityOperationContracts, isGeneratedCrudOperationEnabled } from "../operations/entity/index.js";
+import { getEntityOperationContracts } from "../operations/entity/index.js";
 import { EDIT_LEASE_TOOL_NAMES } from "./edit-lease-tools.js";
 import { ONBOARDING_TOOL_NAMES } from "./onboarding.js";
 import { UPDATE_TOOL_NAMES } from "./update-notices.js";
@@ -34,7 +24,6 @@ import {
   type CatalogTool,
   type GeneratedTable,
   type McpOperation,
-  OPERATION_ROLE,
   type OperationToolProjection,
   catalog,
   catalogDerivedTools,
@@ -44,23 +33,8 @@ import {
   crudToolsNamed,
   generatedOperationToolProjection,
 } from "./catalog.js";
-export function sessionMayInvoke(
-  table: GeneratedTable | undefined,
-  operation: keyof typeof OPERATION_ROLE,
-  session: DbSessionInput,
-): boolean {
-  if (!table || !isGeneratedCrudOperationEnabled(table, operation))
-    return false;
-  const required =
-    table?.source?.authorization?.roles?.[OPERATION_ROLE[operation]];
-  if (!required || required.length === 0) return false;
-  const granted = new Set(session.roles ?? []);
-  if (!(authorizationProfileDecision(session, `${table.source?.authoringEntityName}.${operation}`, table.source?.authoringEntityName) ?? required.some((role) => granted.has(role)))) return false;
-  // The entity's principal-class policy, mirrored from requireEntityOperation
-  // for the same reason the role check is: a tool this session could not call
-  // belongs out of the listing rather than in it as a later refusal.
-  return entityAdmitsPrincipal(table as GeneratedCrudTable, session);
-}
+export { sessionMayInvoke } from "../operations/entity/catalog.js";
+import { sessionMayInvoke } from "../operations/entity/catalog.js";
 
 /**
  * The entries of `name` this session may invoke — exactly the set the tool

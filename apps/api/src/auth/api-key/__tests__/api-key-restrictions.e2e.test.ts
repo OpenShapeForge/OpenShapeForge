@@ -284,6 +284,28 @@ describe.skipIf(!ready)("API key restrictions end to end", () => {
     expect(code(fromBrowser)).toBe("API_KEY_RESTRICTED");
   }, 30_000);
 
+  test("browser OpenAPI follows endpoint grants on the next read, including POST", async () => {
+    const url = "/api/rest/openapi.json";
+    const grant = "GET " + url;
+    const created = await integration({
+      roles: [READ_ROLE, WRITE_ROLE], allowedOrigins: [SHOP], allowedEndpoints: [grant, "POST " + RELATIONS],
+    });
+    const load = () => app!.inject({ method: "GET", url, headers: { authorization: `Bearer ${created.secret}`, origin: SHOP } });
+    const write = await load();
+    expect(write.statusCode).toBe(200);
+    expect(write.headers["access-control-allow-origin"]).toBe(SHOP);
+    expect(Object.keys(write.json().paths)).toEqual([RELATIONS]);
+    expect(write.json().paths[RELATIONS].post).toBeDefined();
+    expect(write.json().paths[RELATIONS].get).toBeUndefined();
+    expect((await restrict(created.id, { allowedEndpoints: [grant, "GET " + RELATIONS] })).status).toBe(200);
+    const read = await load();
+    expect(read.statusCode).toBe(200);
+    expect(read.json().paths[RELATIONS].get).toBeDefined();
+    expect(read.json().paths[RELATIONS].post).toBeUndefined();
+    expect((await restrict(created.id, { allowedEndpoints: ["GET " + RELATIONS] })).status).toBe(200);
+    expect((await load()).statusCode).toBe(403);
+  }, 60_000);
+
   test("a browser key calls only its listed endpoints, from its own sites, and nothing else", async () => {
     const created = await integration({
       roles: [READ_ROLE, WRITE_ROLE],

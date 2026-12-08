@@ -776,6 +776,8 @@ tables:
       # The endpoints a browser key may call, as `<GET|POST> /api/<path>`
       # with `:name` segments. Empty means nothing. Ignored for a server key.
       - { name: allowed_endpoints, type: jsonb }
+      # An administrator opted into REST-only issuance at profile creation.
+      - { name: scoped_profile, type: boolean, required: true, default: "false" }
       - { name: created_by, type: uuid, required: true }
       - { name: created_at, type: timestamptz, required: true, default: now() }
       - { name: updated_at, type: timestamptz, required: true, default: now() }

@@ -43,7 +43,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { SQL } from "bun";
 import { sql, type Kysely } from "kysely";
-import { API_KEY_MANAGE_ROLE, PROFILE_ISSUE_ROLE } from "../auth/api-key/ceiling.js";
+import { API_KEY_MANAGE_ROLE, INTEGRATION_KEY_CREATE_ROLE, PROFILE_ISSUE_ROLE } from "../auth/api-key/ceiling.js";
 import {
   createIntegration,
   issueKey,
@@ -1363,6 +1363,15 @@ describe("issuing credentials for approved integration profiles", () => {
     expect((await operation("list-approved", {}, developer)).body).toEqual({ integrations: [], nextCursor: null });
     expect((await operation("issue-credential", key, developer)).status).toBe(404);
     expect((await operation("list-credentials", { integrationId }, administrator)).body.totalCount).toBe(3);
+    const legacy = await operation("create-profile", { displayName: "Legacy operations" }, administrator);
+    expect(legacy.status).toBe(200);
+    const legacyId = legacy.body.integrationId;
+    expect((await operation("update-issuers", { integrationId: legacyId, approveAccountIds: [IDENTITY] }, administrator)).status).toBe(200);
+    const legacyIssuer = signedHop({ userId: MANAGER, roles: [INTEGRATION_KEY_CREATE_ROLE], principalKind: "person" });
+    const legacyKey = { ...key, integrationId: legacyId };
+    expect((await operation("list-approved", {}, developer)).body.integrations).toEqual([]);
+    expect((await operation("issue-credential", legacyKey, developer)).status).toBe(404);
+    expect((await operation("issue-credential", legacyKey, legacyIssuer)).status).toBe(200);
   }, TEST_TIMEOUT);
 });
 

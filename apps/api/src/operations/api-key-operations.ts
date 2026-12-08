@@ -325,6 +325,7 @@ function projectIntegration(integration: ListedIntegration): ProjectedIntegratio
     allowedIps: integration.allowedIps,
     allowedOrigins: integration.allowedOrigins,
     allowedEndpoints: integration.allowedEndpoints,
+    ...(integration.scopedProfile ? { scopedProfile: true } : {}),
     credentialCount: integration.keyCount,
     activeCredentialCount: integration.activeKeyCount,
     createdAt: integration.createdAt.toISOString(),

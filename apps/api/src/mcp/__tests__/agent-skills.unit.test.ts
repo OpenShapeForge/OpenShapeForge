@@ -53,7 +53,7 @@ async function withClient(roles: string[], work: (client: Client) => Promise<voi
 const anyResult = fromJsonSchema<Record<string, unknown>>({ type: "object", additionalProperties: true });
 describe("MCP Agent Skills", () => {
   it("serves the API key guide to create-only roles with the live REST contract pointers", async () => {
-    for (const role of ["Platform.ApiKeys.IntegrationCreate", "Platform.ApiKeys.PersonalCreate"]) {
+    for (const role of ["Platform.ApiKeys.IntegrationCreate", "Platform.ApiKeys.PersonalCreate", "Platform.ApiKeys.ProfileIssue"]) {
       await withClient([role], async (client) => {
         const uri = "skill://osf/implementing-api-keys/SKILL.md";
         expect((await client.listResources()).resources.map((resource) => resource.uri)).toEqual([uri]);

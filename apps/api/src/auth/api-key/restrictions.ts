@@ -28,9 +28,11 @@
  *      whose address the server could not establish.
  *   2. A browser key needs an `Origin` naming one of its sites, and a request
  *      matching one of its endpoints.
- *   3. Any other key is refused when the request carries an `Origin` header.
+ *   3. Other keys refuse browser origins. A scoped server profile additionally
+ *      requires an allowed route, except for its own OpenAPI document.
  */
 import { BlockList, isIP } from "node:net";
+import { REST_OPENAPI_PATH } from "../../rest/rest-paths.js";
 import { HttpError } from "../../rest/http-error.js";
 
 /**
@@ -306,7 +308,7 @@ export function assertKeyUsableHere(
         : "This API key cannot be used from a web browser. Add the web site and the endpoints it may call to the integration to make it a browser key.",
     );
   }
-  if (kind === "integration" && restrictions.scopedProfile && request.target !== "GET /api/rest/openapi.json"
+  if (kind === "integration" && restrictions.scopedProfile && !endpointAllowed([`GET ${REST_OPENAPI_PATH}`], request.target)
       && !endpointAllowed(restrictions.allowedEndpoints, request.target)) {
     throw new ApiKeyRestrictionError("This integration profile does not allow this endpoint.");
   }

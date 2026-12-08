@@ -461,6 +461,30 @@ describe("a credential this realm issued, resolved and dispatched", () => {
     expect(fence).toEqual([{ definer: false }]);
   }, TEST_TIMEOUT);
 
+  test("a scoped server key sees exactly its permitted operation in OpenAPI and dispatch", async () => {
+    const { createApiApp } = await import("../../../roles/api.js");
+    const api = createApiApp({ cors: false, databaseUrl: url(scratch, true) });
+    const headers = { authorization: `Bearer ${primaryKey}` };
+    try {
+      await sql`update platform.api_key_integrations set scoped_profile = true,
+        allowed_endpoints = '["POST /api/entity-edit-leases/release"]'::jsonb where id = ${integrationId}`.execute(admin.db);
+      const document = await api.inject({ method: "GET", url: "/api/rest/openapi.json", headers });
+      expect(document.statusCode).toBe(200);
+      expect(Object.keys(document.json().paths)).toEqual(["/api/entity-edit-leases/release"]);
+      expect(document.json().paths["/api/entity-edit-leases/release"].post).toBeDefined();
+      // An admitted request reaches input validation and cannot release a lease without its required fields.
+      expect((await api.inject({ method: "POST", url: "/api/entity-edit-leases/release", headers, payload: {} })).statusCode).toBe(400);
+      expect((await api.inject({ method: "GET", url: "/api/session", headers })).statusCode).toBe(403);
+      await sql`update platform.api_key_integrations set allowed_endpoints = null where id = ${integrationId}`.execute(admin.db);
+      expect((await api.inject({ method: "POST", url: "/api/entity-edit-leases/release", headers })).statusCode).toBe(403);
+      expect((await api.inject({ method: "GET", url: "/api/rest/openapi.json", headers })).json().paths).toEqual({});
+    } finally {
+      await sql`update platform.api_key_integrations set scoped_profile = false, allowed_endpoints = null
+        where id = ${integrationId}`.execute(admin.db);
+      await api.close();
+    }
+  }, TEST_TIMEOUT);
+
   test("the resolver returns the credential row it read, and that session delivers", async () => {
     // What the resolver made of the presented credential. Not asserted to be
     // what this test wanted — asserted to be the rows the service wrote.

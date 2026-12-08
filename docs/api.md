@@ -1186,9 +1186,9 @@ separately when they should stop working.
 
 For an issuer who can only issue keys for approved profiles, assign
 `Platform.ApiKeys.ProfileIssue` to their linked membership. Supply
-`allowedEndpoints` when creating the profile or set it through the integration
-restrictions operation. Only profiles with an explicit endpoint list are eligible
-for this permission. An empty list denies business calls. Omitting the list on
+`allowedEndpoints` when creating the profile to opt into the REST ceiling. Only profiles created
+with that ceiling are eligible for this permission. A profile administrator can
+replace its endpoints through the integration restrictions operation. An empty list denies business calls. Omitting the list on
 an existing unrestricted profile preserves its original issuance policy.
 
 For a server-side profile key, each call must satisfy the method and path list

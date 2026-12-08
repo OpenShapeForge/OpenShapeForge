@@ -80,6 +80,7 @@ export class ApiKeyRestrictionInputError extends Error {
 }
 
 export type KeyRestrictions = {
+  scopedProfile?: boolean;
   allowedIps: readonly string[];
   allowedOrigins: readonly string[];
   allowedEndpoints: readonly string[];
@@ -304,6 +305,10 @@ export function assertKeyUsableHere(
         ? "A personal API key cannot be used from a web browser."
         : "This API key cannot be used from a web browser. Add the web site and the endpoints it may call to the integration to make it a browser key.",
     );
+  }
+  if (kind === "integration" && restrictions.scopedProfile && request.target !== "GET /api/rest/openapi.json"
+      && !endpointAllowed(restrictions.allowedEndpoints, request.target)) {
+    throw new ApiKeyRestrictionError("This integration profile does not allow this endpoint.");
   }
   return { browser: false };
 }

@@ -145,6 +145,17 @@ describe("assertKeyUsableHere", () => {
   const at = (clientAddress: string | null, origin: string | null = null, target: string | null = "GET /api/rest/v1/relations") =>
     ({ clientAddress, origin, target });
 
+  test("a scoped server profile restricts methods and paths even after its list is cleared", () => {
+    const profile = { ...none, scopedProfile: true, allowedEndpoints: ["POST /api/items/:id/book"] };
+    const request = (target: string) => ({ clientAddress: null, origin: null, target });
+    expect(assertKeyUsableHere(profile, request("POST /api/items/123/book"), "integration")).toEqual({ browser: false });
+    expect(() => assertKeyUsableHere(profile, request("GET /api/items/123/book"), "integration")).toThrow();
+    expect(() => assertKeyUsableHere(profile, request("POST /api/graphql"), "integration")).toThrow();
+    const empty = { ...profile, allowedEndpoints: [] };
+    expect(() => assertKeyUsableHere(empty, request("POST /api/items/123/book"), "integration")).toThrow();
+    expect(assertKeyUsableHere(empty, request("GET /api/rest/openapi.json"), "integration")).toEqual({ browser: false });
+  });
+
   test("a server key without restrictions works from anywhere outside a browser", () => {
     expect(assertKeyUsableHere(none, at("192.0.2.1"), "integration")).toEqual({ browser: false });
   });

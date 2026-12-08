@@ -52,6 +52,9 @@ import {
   API_KEY_MANAGE_ROLE,
   ApiKeyAuthorizationError,
   assertMayCreateIntegration,
+  assertMayIssueProfileKey,
+  PROFILE_ISSUE_ROLE,
+  INTEGRATION_KEY_CREATE_ROLE,
   assertMayGrantRoles,
   assertMayManageApiKeys,
   type CeilingSession,
@@ -328,7 +331,7 @@ async function provisionIntegration(
       values
         (${integrationId}, ${session.tenantId}, ${displayName}, ${keycloakClientId},
          'pending', ${jsonbLiteral(input.roles)}, ${storedRestriction(restrictions.allowedIps)},
-         ${storedRestriction(restrictions.allowedOrigins)}, ${storedRestriction(restrictions.allowedEndpoints)},
+         ${storedRestriction(restrictions.allowedOrigins)}, ${!credential && input.allowedEndpoints !== undefined ? jsonbLiteral(restrictions.allowedEndpoints) : storedRestriction(restrictions.allowedEndpoints)},
          ${session.userId}, ${now}, ${now})
     `.execute(trx);
   }, { independent: true });
@@ -581,12 +584,18 @@ async function discardRealmClient(
  * defense-in-depth the generated engine applies, and it keeps the lock from
  * ever being taken on another tenant's row even if a policy were relaxed.
  */
+function requiresScopedProfile(session: ProvisioningSession): boolean {
+  return session.roles.includes(PROFILE_ISSUE_ROLE) && !session.roles.includes(INTEGRATION_KEY_CREATE_ROLE)
+    && !session.roles.includes(API_KEY_MANAGE_ROLE);
+}
+
 type LockedIntegration = {
   id: string;
   status: string;
   granted_roles: unknown;
   keycloak_client_id: string;
   approved_issuer_identity_ids: unknown;
+  allowed_endpoints: unknown;
 };
 
 async function lockIntegration(
@@ -595,7 +604,7 @@ async function lockIntegration(
   integrationId: string,
 ): Promise<LockedIntegration | undefined> {
   const found = await sql<LockedIntegration>`
-    select id, status, granted_roles, keycloak_client_id, approved_issuer_identity_ids
+    select id, status, granted_roles, keycloak_client_id, approved_issuer_identity_ids, allowed_endpoints
       from platform.api_key_integrations
      where id = ${integrationId}
        and tenant_id = ${tenantId}
@@ -628,7 +637,7 @@ export async function listApprovedIntegrations(
   session: ProvisioningSession,
   query: { first?: number; after?: string },
 ): Promise<{ integrations: { integrationId: string; displayName: string }[]; nextCursor: string | null }> {
-  assertMayCreateIntegration(session);
+  assertMayIssueProfileKey(session);
   const first = boundedFirst(query.first ?? 25);
   return withSession(deps, session, async (trx) => {
     const result = await sql<{ integrationId: string; displayName: string }>`
@@ -637,6 +646,7 @@ export async function listApprovedIntegrations(
        where i.tenant_id = ${session.tenantId}
          and i.status = 'active'
          and i.granted_roles = '[]'::jsonb
+         and (${!requiresScopedProfile(session)} or i.allowed_endpoints is not null)
          and ${approvedIssuer(session, sql`i.approved_issuer_identity_ids`)}
          ${query.after ? sql`and i.id > ${query.after}::uuid` : sql``}
        order by i.id
@@ -724,7 +734,7 @@ export async function issueKey(
 ): Promise<CreatedApiKey> {
   const manager = session.roles.includes(API_KEY_MANAGE_ROLE);
   if (manager) assertMayManageApiKeys(session);
-  else assertMayCreateIntegration(session);
+  else assertMayIssueProfileKey(session);
   const roleSubset = roleSubsetOrThrow(input.roleSubset);
   if (!manager && roleSubset) {
     throw new ApiKeyAuthorizationError("An approved integration credential uses the profile's operation grants.");
@@ -749,7 +759,7 @@ export async function issueKey(
       throw new ApiKeyNotFoundError(manager ? "No such active integration." : "No such approved integration.");
     }
     if (Array.isArray(parent.approved_issuer_identity_ids)) {
-      if (!Array.isArray(parent.granted_roles) || parent.granted_roles.length !== 0) {
+      if ((requiresScopedProfile(session) && parent.allowed_endpoints == null) || !Array.isArray(parent.granted_roles) || parent.granted_roles.length !== 0) {
         throw new ApiKeyNotFoundError("No such approved integration.");
       }
       const approval = await sql<{ approved: boolean }>`
@@ -1400,7 +1410,8 @@ export async function updateIntegrationRestrictions(
       update platform.api_key_integrations
          set allowed_ips = ${storedRestriction(next.allowedIps)},
              allowed_origins = ${storedRestriction(next.allowedOrigins)},
-             allowed_endpoints = ${storedRestriction(next.allowedEndpoints)},
+             allowed_endpoints = ${Array.isArray(locked.approved_issuer_identity_ids) && (locked.allowed_endpoints != null || given.allowedEndpoints !== undefined)
+               ? jsonbLiteral(next.allowedEndpoints) : storedRestriction(next.allowedEndpoints)},
              updated_at = ${now}
        where id = ${input.integrationId}
          and tenant_id = ${session.tenantId}

@@ -28,6 +28,10 @@ import type { GraphqlCorsPolicy } from "@openshapeforge/observability/yoga";
 import Fastify from "fastify";
 import { readApiLimits } from "../config/limits.js";
 import { readGraphqlCorsPolicy } from "../config/graphql-cors.js";
+import { looksLikeApiKey, parseApiKey } from "../auth/api-key/format.js";
+import { resolveApiKey } from "../auth/api-key/store.js";
+import { assertKeyUsableHere, keyRequestContext } from "../auth/api-key/restrictions.js";
+import { toHttpError } from "../rest/http-error.js";
 import { CLIENT_ADDRESS_HEADER, REQUEST_TARGET_HEADER, requestTarget } from "../auth/api-key/restrictions.js";
 import { registerApiKeyCors } from "../rest/api-key-cors.js";
 import {
@@ -387,6 +391,23 @@ export function createApiApp(options: {
   }
 
   const dbOptions = databaseRuntime ? { db: databaseRuntime.db } : {};
+
+  // Public and custom handlers can run without resolving a tenant session.
+  // Apply the credential's REST boundary before dispatch to those handlers too.
+  app.addHook("preHandler", async (request, reply) => {
+    const credential = /^Bearer\s+(.+)$/i.exec(request.headers.authorization ?? "")?.[1];
+    if (!credential || !looksLikeApiKey(credential)) return;
+    const parsed = parseApiKey(credential);
+    const resolved = parsed && dbOptions.db && await resolveApiKey(dbOptions.db, parsed.lookupId, parsed.secret);
+    if (!resolved?.ok) return reply.code(401).send({ error: { code: "UNAUTHENTICATED", message: "Invalid credential." } });
+    if (!resolved.key.restrictions.scopedProfile) return;
+    try {
+      assertKeyUsableHere(resolved.key.restrictions, keyRequestContext(headersFromFastify(request.headers)), "integration");
+    } catch (error) {
+      const failure = toHttpError(error);
+      return reply.code(failure.status).send(failure.body);
+    }
+  });
 
   // Modules are initialised, and the schema built from the survivors, inside
   // the async registration below rather than here: `init` needs the database

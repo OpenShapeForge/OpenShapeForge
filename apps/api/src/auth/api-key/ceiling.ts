@@ -21,6 +21,7 @@
  * so an external party cannot acquire it through ordinary business access.
  */
 export const API_KEY_MANAGE_ROLE = "Platform.ApiKeys.Manage";
+export const PROFILE_ISSUE_ROLE = "Platform.ApiKeys.ProfileIssue";
 export const INTEGRATION_KEY_CREATE_ROLE = "Platform.ApiKeys.IntegrationCreate";
 
 import type { SessionCredential } from "../trusted-context.js";
@@ -132,6 +133,14 @@ export function assertMayCreateIntegration(
     throw new ApiKeyAuthorizationError("Not authorized to create API key integrations.");
   }
   assertHeldIntegrationRoles(session, requestedRoles);
+}
+
+export function assertMayIssueProfileKey(session: CeilingSession): void {
+  if (session.roles.includes(PROFILE_ISSUE_ROLE)) {
+    assertKeyManagementCarrier(session);
+    return;
+  }
+  assertMayCreateIntegration(session);
 }
 
 function assertHeldIntegrationRoles(session: CeilingSession, requestedRoles: readonly string[]): void {

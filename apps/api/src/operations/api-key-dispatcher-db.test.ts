@@ -43,7 +43,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { SQL } from "bun";
 import { sql, type Kysely } from "kysely";
-import { API_KEY_MANAGE_ROLE, INTEGRATION_KEY_CREATE_ROLE } from "../auth/api-key/ceiling.js";
+import { API_KEY_MANAGE_ROLE, PROFILE_ISSUE_ROLE } from "../auth/api-key/ceiling.js";
 import {
   createIntegration,
   issueKey,
@@ -1292,21 +1292,22 @@ describe("issuing credentials for approved integration profiles", () => {
     });
     const developer = signedHop({
       userId: MANAGER,
-      roles: [INTEGRATION_KEY_CREATE_ROLE],
+      roles: [PROFILE_ISSUE_ROLE],
       principalKind: "person",
     });
     const anotherTenant = signedHop({
       userId: MANAGER,
       tenantId: OTHER_TENANT,
-      roles: [INTEGRATION_KEY_CREATE_ROLE],
+      roles: [PROFILE_ISSUE_ROLE],
       principalKind: "person",
     });
     const serviceAccount = signedHop({
       userId: MANAGER,
-      roles: [INTEGRATION_KEY_CREATE_ROLE],
+      roles: [PROFILE_ISSUE_ROLE],
       principalKind: "service",
     });
-    const profileInput = { displayName: "Contracts and relations" };
+    expect((await operation("create", { displayName: "Unapproved integration", roles: [] }, developer)).status).toBe(403);
+    const profileInput = { displayName: "Contracts and relations", allowedEndpoints: ["GET /api/session"] };
     expect((await operation("create-profile", profileInput)).status).toBe(403);
     const profile = await operation("create-profile", profileInput, administrator);
     expect(profile.status).toBe(200);

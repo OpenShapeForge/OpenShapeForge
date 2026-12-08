@@ -326,6 +326,7 @@ clientRoles:
     - Platform.ApiKeys.Manage
     # Create an integration and its first key through REST or MCP.
     - Platform.ApiKeys.IntegrationCreate
+    - Platform.ApiKeys.ProfileIssue
     # Personal API keys (operations/personal-api-keys.yaml): hold your own
     # keys, create your own, see everyone's, or revoke anyone's.
     # The create-only right is for REST and MCP callers.

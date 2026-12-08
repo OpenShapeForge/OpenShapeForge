@@ -82,6 +82,7 @@ type IntegrationRow = {
   allowed_ips: unknown;
   allowed_origins: unknown;
   allowed_endpoints: unknown;
+  scoped_profile: boolean;
 };
 
 /** Only an explicitly stored empty array opts into a role-free session. */
@@ -164,6 +165,7 @@ export async function resolveApiKey(
       select keycloak_client_id, display_name, status, granted_roles,
              updated_at::text || '|' || granted_roles::text as roles_version,
              client_secret_ciphertext, client_secret_key_id, client_secret_algorithm,
+             approved_issuer_identity_ids is not null and allowed_endpoints is not null as scoped_profile,
              allowed_ips, allowed_origins, allowed_endpoints
         from platform.api_key_integrations
        where id = ${row.integration_id}
@@ -204,6 +206,7 @@ export async function resolveApiKey(
         allowedIps: storedList(integration.allowed_ips),
         allowedOrigins: storedList(integration.allowed_origins),
         allowedEndpoints: storedList(integration.allowed_endpoints),
+        scopedProfile: integration.scoped_profile,
       },
     },
   };

@@ -1184,6 +1184,18 @@ including key managers. Issuing a key leaves the person's session permissions
 intact. Removing an approval blocks further issuance. Revoke existing credentials
 separately when they should stop working.
 
+For an issuer who can only issue keys for approved profiles, assign
+`Platform.ApiKeys.ProfileIssue` to their linked membership. Supply
+`allowedEndpoints` when creating the profile or set it through the integration
+restrictions operation. Only profiles with an explicit endpoint list are eligible
+for this permission. An empty list denies business calls. Omitting the list on
+an existing unrestricted profile preserves its original issuance policy.
+
+For a server-side profile key, each call must satisfy the method and path list
+and the underlying Operation and record permissions. The same key can read
+`GET /api/rest/openapi.json` to discover its permitted methods. Keep server
+keys in the integrating application's secret store.
+
 ### Personal API keys
 
 An integration key (above) is the ORGANIZATION's credential for an external

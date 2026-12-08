@@ -688,6 +688,7 @@ const HANDLERS: Record<string, ModuleOperationHandler> = {
     try {
       const value = await createIntegrationProfile(resolved.deps, resolved.session, {
         displayName: text(input.displayName),
+        ...restrictionInput(input, true),
       });
       return { value };
     } catch (error) {

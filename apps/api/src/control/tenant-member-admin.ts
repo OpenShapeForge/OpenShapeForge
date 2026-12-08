@@ -210,6 +210,7 @@ export async function getTenantCredential(deps: Dependencies, slug: string, memb
 const linkedMemberGrants = new Set([
   "Platform.ApiKeys.PersonalCreate",
   "Platform.ApiKeys.IntegrationCreate",
+  "Platform.ApiKeys.ProfileIssue",
 ]);
 
 function roles(input: unknown): string[] {

@@ -79,7 +79,7 @@ describe("REST transport", () => {
     expect(response.status).toBe(200);
     expect(response.body.openapi).toBe("3.1.0");
     for (const table of restTables) {
-      expect(response.body.paths).toHaveProperty(
+      expect(response.body.paths).not.toHaveProperty(
         `${REST_MOUNT_PATH}/${table.source!.rest!.basePath}`,
       );
     }
@@ -746,7 +746,7 @@ for (const table of restTables) {
     });
 
     test(`openapi.json advertises ${field} on ${offeredOnCreate ? "POST only" : "neither POST nor PATCH"}`, async () => {
-      const spec = await rest(null, "GET", REST_OPENAPI_PATH);
+      const spec = await rest(tenantA, "GET", REST_OPENAPI_PATH);
       expect(spec.status).toBe(200);
       const schemaFor = (operation: "post" | "patch", path: string) => {
         const ref = spec.body.paths[path][operation].requestBody.content["application/json"]

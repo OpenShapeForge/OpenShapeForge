@@ -17,7 +17,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import type { FastifyInstance } from "fastify";
-import { REST_OPENAPI_PATH } from "./rest-paths.js";
+
 
 export const REST_DOCS_PATH = "/api/rest/docs";
 export const REST_DOCS_OAUTH2_REDIRECT_PATH =
@@ -132,8 +132,43 @@ export function renderRestDocsInitializer(openApiSpec: unknown): string {
     ? `\nwindow.ui.initOAuth({\n  clientId: ${scriptString(oauth2.clientId)},\n  usePkceWithAuthorizationCodeGrant: true,\n});`
     : "";
 
-  return `window.ui = SwaggerUIBundle({
-  url: ${JSON.stringify(REST_OPENAPI_PATH)},
+  return `const documentUrl = new URL(window.location.href);
+documentUrl.pathname = documentUrl.pathname.replace(/\\/docs\\/?$/, "/openapi.json");
+documentUrl.search = "";
+documentUrl.hash = "";
+let latestRequest = 0;
+async function refreshDocument() {
+  const ui = window.ui;
+  const sequence = ++latestRequest;
+  const auth = ui.authSelectors.authorized();
+  const token = auth.getIn(["oauth2Auth", "token", "access_token"]) || auth.getIn(["bearerAuth", "value"]);
+  const current = ui.specSelectors.specJson().toJS();
+  const empty = {openapi: current.openapi || "3.1.0", info: current.info || {}, paths: {},
+    components: {securitySchemes: current.components?.securitySchemes || {}}};
+  ui.specActions.updateSpec(JSON.stringify(empty));
+  try {
+    const response = await fetch(documentUrl, {
+      cache: "no-store", redirect: "error", headers: token ? {Authorization: "Bearer " + token} : {}
+    });
+    if (!response.ok) throw Error("OpenAPI request failed (" + response.status + ").");
+    const document = await response.text();
+    if (sequence === latestRequest) ui.specActions.updateSpec(document);
+  } catch (error) {
+    if (sequence === latestRequest) ui.errActions.newThrownErr(error);
+  }
+}
+function refreshAfter(action) {
+  return (...args) => {
+    const result = action(...args);
+    queueMicrotask(refreshDocument);
+    return result;
+  };
+}
+window.ui = SwaggerUIBundle({
+  url: documentUrl.href,
+  plugins: [() => ({statePlugins: {auth: {wrapActions: {
+    authorize: refreshAfter, authorizeOauth2: refreshAfter, logout: refreshAfter
+  }}}})],
   dom_id: "#swagger-ui",
   presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
   layout: "BaseLayout",

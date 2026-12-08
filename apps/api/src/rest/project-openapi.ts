@@ -5,11 +5,34 @@ type Operation = {
 };
 type Document = {
   paths: Record<string, Record<string, unknown>>;
-  components: { schemas?: Record<string, unknown> };
+  components: { schemas?: Record<string, unknown>; securitySchemes?: Record<string, unknown> };
   tags?: { name: string }[];
 };
 
 const methods = new Set(["get", "put", "post", "delete", "options", "head", "patch", "trace"]);
+
+type Visibility = (operationId: string, method: string, path: string) => boolean;
+
+/** Cache by the actual set of visible methods, after fresh identity and policy resolution. */
+export function createOpenApiProjection(document: Document) {
+  const routes = Object.entries(document.paths).flatMap(([path, item]) =>
+    Object.entries(item).flatMap(([method, value]) => {
+      const id = methods.has(method) && (value as Operation)["x-osf-operation-id"];
+      return id ? [{ id, method, path }] : [];
+    }));
+  const cache = new Map<string, Document>();
+  return (visible: Visibility) => {
+    const decisions = routes.map(route => visible(route.id, route.method, route.path));
+    const key = decisions.map(allowed => allowed ? "1" : "0").join("");
+    const cached = cache.get(key);
+    if (cached) return cached;
+    let index = 0;
+    const projected = projectOpenApi(document, () => decisions[index++]!);
+    if (cache.size >= 16) cache.delete(cache.keys().next().value!);
+    cache.set(key, projected);
+    return projected;
+  };
+}
 
 export function projectOpenApi(
   document: Document,

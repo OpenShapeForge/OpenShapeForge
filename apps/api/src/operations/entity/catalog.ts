@@ -6,7 +6,7 @@ import { generatedCrudTables, isGeneratedCrudTableEligible } from "./table-regis
 export { getGeneratedCrudTables, isGeneratedCrudTableEligible, recordActionTable } from "./table-registry.js";
 import { operationFailure } from "@openshapeforge/operations";
 import { notAuthorizedRefusal } from "./authorization-refusal-text.js";
-import { assertEntityAdmitsPrincipal } from "./principal-classes.js";
+import { entityAdmitsPrincipal, assertEntityAdmitsPrincipal } from "./principal-classes.js";
 import { redactElicitedValues } from "../../connectors/secrets.js";
 import type { DbSessionInput } from "../../db/session.js";
 import {
@@ -83,6 +83,24 @@ const AUTHORIZATION_OPERATION: Record<GeneratedCrudExposureOperation, GeneratedC
   update: "update",
   delete: "delete",
 };
+
+export function sessionMayInvoke(
+  table: GeneratedCrudTable | undefined,
+  operation: GeneratedCrudExposureOperation,
+  session: DbSessionInput,
+): boolean {
+  if (!table || !isGeneratedCrudOperationEnabled(table, operation))
+    return false;
+  const required =
+    table?.source?.authorization?.roles?.[AUTHORIZATION_OPERATION[operation]];
+  if (!required || required.length === 0) return false;
+  const granted = new Set(session.roles ?? []);
+  if (!(authorizationProfileDecision(session, `${table.source?.authoringEntityName}.${operation}`, table.source?.authoringEntityName) ?? required.some((role) => granted.has(role)))) return false;
+  // The entity's principal-class policy, mirrored from requireEntityOperation
+  // for the same reason the role check is: a tool this session could not call
+  // belongs out of the listing rather than in it as a later refusal.
+  return entityAdmitsPrincipal(table, session);
+}
 
 /**
  * Fail-closed entity-level role gate, shared by every generated CRUD entry

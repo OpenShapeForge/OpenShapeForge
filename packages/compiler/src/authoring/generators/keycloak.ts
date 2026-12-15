@@ -190,6 +190,7 @@ interface KeycloakIdentityProviderMapper {
 }
 
 interface KeycloakRealmExport {
+  attributes?: Record<string, string>;
   realm: string;
   displayName?: string;
   enabled: boolean;
@@ -635,6 +636,11 @@ function buildClient(
             ...(def.organizationAutomation ? { "osf.organizationAutomation": "true" } : {}),
           },
         } : {
+          // Keycloak 26.8.2 requires the built-in Admin REST scope as well as
+          // the assigned admin roles. Never add it to tenant automation.
+          ...(def.serviceAccountClientRoles?.["realm-management"]?.length ? {
+            defaultClientScopes: ["basic", "roles", "kc-admin-api"],
+          } : {}),
           attributes: {
             "oauth2.device.authorization.grant.enabled": "false",
             "oidc.ciba.grant.enabled": "false",
@@ -1525,6 +1531,14 @@ export function generateKeycloakRealmArtifacts(
     // so local test logins are not throttled.
     bruteForceProtected: dev ? realmCfg.bruteForceProtected : true,
     organizationsEnabled: realmCfg.organizationsEnabled,
+    // Keycloak applies this list to all delegated client administrators. Do
+    // not enable it implicitly for realms that do not provision API keys.
+    ...(realmCfg.allowApiKeyClientMappers === true ? {
+      attributes: {
+        allowedProtocolMapperTypesForClientAdministrators:
+          "oidc-usermodel-attribute-mapper,oidc-audience-mapper",
+      },
+    } : {}),
     accessTokenLifespan: realmCfg.accessTokenLifespan,
     ssoSessionIdleTimeout: realmCfg.ssoSessionIdleTimeout,
     ssoSessionMaxLifespan: realmCfg.ssoSessionMaxLifespan,

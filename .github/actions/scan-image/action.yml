@@ -1,0 +1,23 @@
+name: Scan runtime image
+description: Check the locally built image before publication
+inputs:
+  image:
+    description: Local image tag
+    required: true
+  exceptions:
+    description: Optional reviewed, expiring image-specific Trivy exceptions
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      with:
+        version: v0.77.0
+        scan-type: image
+        image-ref: ${{ inputs.image }}
+        trivyignores: ${{ inputs.exceptions }}
+        scanners: vuln
+        severity: CRITICAL,HIGH
+        ignore-unfixed: true
+        exit-code: "1"

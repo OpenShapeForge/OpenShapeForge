@@ -4,14 +4,14 @@ OpenShapeForge is distributed under the Business Source License 1.1 (see [LICENS
 
 These packages are **not** relicensed under OpenShapeForge's license — each remains under the terms stated here. Their permissive licenses permit inclusion in a project distributed under any license, including a source-available one.
 
-Regenerate with `bun run notices`. 532 packages.
+Regenerate with `bun run notices`. 536 packages.
 
 ## License summary
 
 | License | Packages |
 | --- | --- |
 | MIT | 410 |
-| Apache-2.0 | 59 |
+| Apache-2.0 | 63 |
 | ISC | 31 |
 | BSD-3-Clause | 16 |
 | BlueOak-1.0.0 | 6 |
@@ -231,7 +231,7 @@ Regenerate with `bun run notices`. 532 packages.
 - License: **MIT** — https://github.com/ioredis/commands
 - Author: Zihua Li <i@zihua.li> (http://zihua.li)
 
-### @isaacs/nonrecursive-glob-match@1.0.3
+### @isaacs/nonrecursive-glob-match@1.1.0
 - License: **BlueOak-1.0.0**
 
 ### @jitl/quickjs-ffi-types@0.32.0
@@ -325,15 +325,15 @@ Regenerate with `bun run notices`. 532 packages.
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/api-logs
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/api-logs@0.221.0
+### @opentelemetry/api-logs@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/api-logs
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/configuration@0.221.0
+### @opentelemetry/configuration@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/configuration
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/context-async-hooks@2.10.0
+### @opentelemetry/context-async-hooks@2.11.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-context-async-hooks
 - Author: OpenTelemetry Authors
 
@@ -341,47 +341,51 @@ Regenerate with `bun run notices`. 532 packages.
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-core
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/exporter-logs-otlp-grpc@0.221.0
+### @opentelemetry/core@2.11.0
+- License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-core
+- Author: OpenTelemetry Authors
+
+### @opentelemetry/exporter-logs-otlp-grpc@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-logs-otlp-grpc
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/exporter-logs-otlp-http@0.221.0
+### @opentelemetry/exporter-logs-otlp-http@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-logs-otlp-http
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/exporter-logs-otlp-proto@0.221.0
+### @opentelemetry/exporter-logs-otlp-proto@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-logs-otlp-proto
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/exporter-metrics-otlp-grpc@0.221.0
+### @opentelemetry/exporter-metrics-otlp-grpc@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-exporter-metrics-otlp-grpc
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/exporter-metrics-otlp-http@0.221.0
+### @opentelemetry/exporter-metrics-otlp-http@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-exporter-metrics-otlp-http
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/exporter-metrics-otlp-proto@0.221.0
+### @opentelemetry/exporter-metrics-otlp-proto@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-exporter-metrics-otlp-proto
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/exporter-prometheus@0.221.0
+### @opentelemetry/exporter-prometheus@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-exporter-prometheus
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/exporter-trace-otlp-grpc@0.221.0
+### @opentelemetry/exporter-trace-otlp-grpc@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-trace-otlp-grpc
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/exporter-trace-otlp-http@0.221.0
+### @opentelemetry/exporter-trace-otlp-http@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-trace-otlp-http
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/exporter-trace-otlp-proto@0.221.0
+### @opentelemetry/exporter-trace-otlp-proto@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-trace-otlp-proto
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/exporter-zipkin@2.10.0
+### @opentelemetry/exporter-zipkin@2.11.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-exporter-zipkin
 - Author: OpenTelemetry Authors
 
@@ -389,7 +393,7 @@ Regenerate with `bun run notices`. 532 packages.
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/instrumentation@0.221.0
+### @opentelemetry/instrumentation@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation
 - Author: OpenTelemetry Authors
 
@@ -397,27 +401,27 @@ Regenerate with `bun run notices`. 532 packages.
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-fastify#readme
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/instrumentation-http@0.221.0
+### @opentelemetry/instrumentation-http@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation-http
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/otlp-exporter-base@0.221.0
+### @opentelemetry/otlp-exporter-base@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/otlp-exporter-base
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/otlp-grpc-exporter-base@0.221.0
+### @opentelemetry/otlp-grpc-exporter-base@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/otlp-grpc-exporter-base
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/otlp-transformer@0.221.0
+### @opentelemetry/otlp-transformer@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/otlp-transformer
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/propagator-b3@2.10.0
+### @opentelemetry/propagator-b3@2.11.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-propagator-b3
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/propagator-jaeger@2.10.0
+### @opentelemetry/propagator-jaeger@2.11.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-propagator-jaeger
 - Author: OpenTelemetry Authors
 
@@ -425,15 +429,19 @@ Regenerate with `bun run notices`. 532 packages.
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-resources
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/sdk-logs@0.221.0
+### @opentelemetry/resources@2.11.0
+- License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-resources
+- Author: OpenTelemetry Authors
+
+### @opentelemetry/sdk-logs@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/sdk-logs
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/sdk-metrics@2.10.0
+### @opentelemetry/sdk-metrics@2.11.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/sdk-metrics
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/sdk-node@0.221.0
+### @opentelemetry/sdk-node@0.222.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-sdk-node
 - Author: OpenTelemetry Authors
 
@@ -441,11 +449,19 @@ Regenerate with `bun run notices`. 532 packages.
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/sdk-trace
 - Author: OpenTelemetry Authors
 
+### @opentelemetry/sdk-trace@2.11.0
+- License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/sdk-trace
+- Author: OpenTelemetry Authors
+
 ### @opentelemetry/sdk-trace-base@2.10.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-sdk-trace-base
 - Author: OpenTelemetry Authors
 
-### @opentelemetry/sdk-trace-node@2.10.0
+### @opentelemetry/sdk-trace-base@2.11.0
+- License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-sdk-trace-base
+- Author: OpenTelemetry Authors
+
+### @opentelemetry/sdk-trace-node@2.11.0
 - License: **Apache-2.0** — https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-sdk-trace-node
 - Author: OpenTelemetry Authors
 
@@ -924,7 +940,7 @@ Regenerate with `bun run notices`. 532 packages.
 - License: **MIT** — ardatan/graphql-tools
 - Author: Arda TANRIKULU <ardatanrikulu@gmail.com>
 
-### cross-spawn@7.0.6
+### cross-spawn@7.1.2
 - License: **MIT** — https://github.com/moxystudio/node-cross-spawn
 - Author: André Cruz <andre@moxy.studio>
 
@@ -1097,11 +1113,11 @@ Regenerate with `bun run notices`. 532 packages.
 - License: **BSD-3-Clause** — https://github.com/fastify/fast-uri
 - Author: Vincent Le Goff <vince.legoff@gmail.com> (https://github.com/zekth)
 
-### fast-xml-builder@1.3.1
+### fast-xml-builder@1.3.2
 - License: **MIT** — git+https://github.com/NaturalIntelligence/fast-xml-builder.git
 - Author: Amit Gupta (https://solothought.com)
 
-### fast-xml-parser@5.11.2
+### fast-xml-parser@5.12.1
 - License: **MIT** — git+https://github.com/NaturalIntelligence/fast-xml-parser.git
 - Author: Amit Gupta (https://solothought.com)
 
@@ -1156,7 +1172,7 @@ Regenerate with `bun run notices`. 532 packages.
 - License: **MIT** — https://github.com/ljharb/get-proto#readme
 - Author: Jordan Harband <ljharb@gmail.com>
 
-### glob@14.0.3
+### glob@14.0.9
 - License: **BlueOak-1.0.0** — git@github.com:isaacs/node-glob.git
 - Author: Isaac Z. Schlueter <i@izs.me> (https://blog.izs.me/)
 
@@ -1260,7 +1276,7 @@ Regenerate with `bun run notices`. 532 packages.
 - License: **MIT** — https://github.com/then/is-promise.git
 - Author: ForbesLindesay
 
-### is-unsafe@2.0.2
+### is-unsafe@2.0.3
 - License: **MIT** — https://github.com/NaturalIntelligence/is-unsafe
 - Author: Amit Gupta (https://solothought.com/)
 
@@ -1472,8 +1488,8 @@ Regenerate with `bun run notices`. 532 packages.
 ### mime-types@3.0.2
 - License: **MIT** — jshttp/mime-types
 
-### minimatch@11.0.4
-- License: **BlueOak-1.0.0** — git@github.com:isaacs/minimatch
+### minimatch@11.0.13
+- License: **BlueOak-1.0.0** — git+ssh://git@github.com/isaacs/minimatch.git
 - Author: Isaac Z. Schlueter <i@izs.me> (http://blog.izs.me)
 
 ### minipass@7.1.3
@@ -1621,7 +1637,7 @@ Regenerate with `bun run notices`. 532 packages.
 - License: **MIT** — wooorm/property-information
 - Author: Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
 
-### protobufjs@7.6.5
+### protobufjs@7.6.6
 - License: **BSD-3-Clause** — https://protobufjs.github.io/protobuf.js/
 - Author: Daniel Wirtz <dcode+protobufjs@dcode.io>
 
@@ -2991,7 +3007,7 @@ SOFTWARE.
 ```
 </details>
 
-<details><summary>@isaacs/nonrecursive-glob-match@1.0.3, lru-cache@11.5.2, minipass@7.1.3, path-scurry@3.0.0</summary>
+<details><summary>@isaacs/nonrecursive-glob-match@1.1.0, lru-cache@11.5.2, minipass@7.1.3, path-scurry@3.0.0</summary>
 
 ```
 # Blue Oak Model License
@@ -3473,7 +3489,7 @@ SOFTWARE.
 ```
 </details>
 
-<details><summary>@opentelemetry/api@1.9.1, @opentelemetry/api-logs@0.213.0, @opentelemetry/api-logs@0.221.0, @opentelemetry/configuration@0.221.0, @opentelemetry/context-async-hooks@2.10.0, @opentelemetry/core@2.10.0, @opentelemetry/exporter-logs-otlp-grpc@0.221.0, @opentelemetry/exporter-logs-otlp-http@0.221.0, @opentelemetry/exporter-logs-otlp-proto@0.221.0, @opentelemetry/exporter-metrics-otlp-grpc@0.221.0, @opentelemetry/exporter-metrics-otlp-http@0.221.0, @opentelemetry/exporter-metrics-otlp-proto@0.221.0, @opentelemetry/exporter-prometheus@0.221.0, @opentelemetry/exporter-trace-otlp-grpc@0.221.0, @opentelemetry/exporter-trace-otlp-http@0.221.0, @opentelemetry/exporter-trace-otlp-proto@0.221.0, @opentelemetry/exporter-zipkin@2.10.0, @opentelemetry/instrumentation@0.213.0, @opentelemetry/instrumentation@0.221.0, @opentelemetry/instrumentation-fastify@0.57.0, @opentelemetry/instrumentation-http@0.221.0, @opentelemetry/otlp-exporter-base@0.221.0, @opentelemetry/otlp-grpc-exporter-base@0.221.0, @opentelemetry/otlp-transformer@0.221.0, @opentelemetry/propagator-b3@2.10.0, @opentelemetry/propagator-jaeger@2.10.0, @opentelemetry/resources@2.10.0, @opentelemetry/sdk-logs@0.221.0, @opentelemetry/sdk-metrics@2.10.0, @opentelemetry/sdk-node@0.221.0, @opentelemetry/sdk-trace@2.10.0, @opentelemetry/sdk-trace-base@2.10.0, @opentelemetry/sdk-trace-node@2.10.0, @opentelemetry/semantic-conventions@1.43.0, baseline-browser-mapping@2.11.7, ejs@5.0.2, import-in-the-middle@3.3.3, long@5.3.2, swagger-ui-dist@5.32.11, web-worker@1.5.0</summary>
+<details><summary>@opentelemetry/api@1.9.1, @opentelemetry/api-logs@0.213.0, @opentelemetry/api-logs@0.222.0, @opentelemetry/configuration@0.222.0, @opentelemetry/context-async-hooks@2.11.0, @opentelemetry/core@2.10.0, @opentelemetry/core@2.11.0, @opentelemetry/exporter-logs-otlp-grpc@0.222.0, @opentelemetry/exporter-logs-otlp-http@0.222.0, @opentelemetry/exporter-logs-otlp-proto@0.222.0, @opentelemetry/exporter-metrics-otlp-grpc@0.222.0, @opentelemetry/exporter-metrics-otlp-http@0.222.0, @opentelemetry/exporter-metrics-otlp-proto@0.222.0, @opentelemetry/exporter-prometheus@0.222.0, @opentelemetry/exporter-trace-otlp-grpc@0.222.0, @opentelemetry/exporter-trace-otlp-http@0.222.0, @opentelemetry/exporter-trace-otlp-proto@0.222.0, @opentelemetry/exporter-zipkin@2.11.0, @opentelemetry/instrumentation@0.213.0, @opentelemetry/instrumentation@0.222.0, @opentelemetry/instrumentation-fastify@0.57.0, @opentelemetry/instrumentation-http@0.222.0, @opentelemetry/otlp-exporter-base@0.222.0, @opentelemetry/otlp-grpc-exporter-base@0.222.0, @opentelemetry/otlp-transformer@0.222.0, @opentelemetry/propagator-b3@2.11.0, @opentelemetry/propagator-jaeger@2.11.0, @opentelemetry/resources@2.10.0, @opentelemetry/resources@2.11.0, @opentelemetry/sdk-logs@0.222.0, @opentelemetry/sdk-metrics@2.11.0, @opentelemetry/sdk-node@0.222.0, @opentelemetry/sdk-trace@2.10.0, @opentelemetry/sdk-trace@2.11.0, @opentelemetry/sdk-trace-base@2.10.0, @opentelemetry/sdk-trace-base@2.11.0, @opentelemetry/sdk-trace-node@2.11.0, @opentelemetry/semantic-conventions@1.43.0, baseline-browser-mapping@2.11.7, ejs@5.0.2, import-in-the-middle@3.3.3, long@5.3.2, swagger-ui-dist@5.32.11, web-worker@1.5.0</summary>
 
 ```
 Apache License
@@ -5046,7 +5062,7 @@ SOFTWARE.
 ```
 </details>
 
-<details><summary>anynum@1.0.1, fast-xml-builder@1.3.1, is-unsafe@2.0.2, xml-naming@0.3.0</summary>
+<details><summary>anynum@1.0.1, fast-xml-builder@1.3.2, is-unsafe@2.0.3, xml-naming@0.3.0</summary>
 
 ```
 MIT License
@@ -6225,7 +6241,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 </details>
 
-<details><summary>cross-spawn@7.0.6</summary>
+<details><summary>cross-spawn@7.1.2</summary>
 
 ```
 The MIT License (MIT)
@@ -7516,7 +7532,7 @@ The complete list of contributors can be found at:
 ```
 </details>
 
-<details><summary>fast-xml-parser@5.11.2</summary>
+<details><summary>fast-xml-parser@5.12.1</summary>
 
 ```
 MIT License
@@ -7845,7 +7861,7 @@ SOFTWARE.
 ```
 </details>
 
-<details><summary>glob@14.0.3</summary>
+<details><summary>glob@14.0.9</summary>
 
 ```
 All packages under `src/` are licensed according to the terms in
@@ -9206,7 +9222,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 </details>
 
-<details><summary>minimatch@11.0.4</summary>
+<details><summary>minimatch@11.0.13</summary>
 
 ```
 # Blue Oak Model License
@@ -10081,7 +10097,7 @@ Apache License
 ```
 </details>
 
-<details><summary>protobufjs@7.6.5</summary>
+<details><summary>protobufjs@7.6.6</summary>
 
 ```
 This license applies to all parts of protobuf.js except those files

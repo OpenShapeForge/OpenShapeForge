@@ -13,18 +13,22 @@
   "//overrides": [
     "These entries lift transitive pins that carry fixed CVEs.",
     "postcss and sharp keep the Next.js dependency tree on fixed releases.",
-    "brace-expansion, fast-uri, hono and nanoid are constrained to fixed",
-    "releases; repository tests cover their compiler and HTTP paths.",
+    "brace-expansion, fast-uri, hono and nanoid constrain transitive versions.",
+    "cross-spawn, minimatch and protobufjs protect the MCP, compiler and",
+    "telemetry dependency trees respectively.",
     "fastify is pinned across workspaces so adapter types agree.",
     "Reassess overrides as upstream dependency constraints change."
   ],
   "overrides": {
     "brace-expansion": "^5.0.12",
+    "cross-spawn": "^7.1.2",
     "fastify": "5.12.8",
     "fast-uri": "^4.2.3",
     "hono": "^4.13.11",
+    "minimatch": "^11.0.13",
     "nanoid": "^3.3.18",
     "postcss": "^8.5.18",
+    "protobufjs": "^7.6.6",
     "sharp": "^0.35.5"
   },
   "engines": {
@@ -46,7 +50,7 @@
     "check:notices": "bun scripts/gen-third-party-notices.ts --check",
     "check:license": "bun scripts/check-license-headers.mjs",
     "check:keycloak-lockstep": "bun scripts/check-keycloak-lockstep.mjs && bun test scripts/check-keycloak-lockstep.test.ts",
-    "check:required-checks": "bun scripts/check-required-checks.mjs",
+    "check:required-checks": "bun scripts/check-required-checks.mjs && bun test scripts/security-gates.test.ts",
     "license:headers": "bun scripts/add-license-headers.mjs",
     "typecheck:compiler": "bun run check:ts-nocheck && bun run --cwd packages/compiler typecheck",
     "typecheck:api": "bun run --cwd apps/api typecheck",

@@ -1054,6 +1054,8 @@ export interface AuthorizationRealmConfig {
   editUsernameAllowed?: boolean;
   bruteForceProtected?: boolean;
   organizationsEnabled?: boolean;
+  /** Realm-wide opt-in for the two mapper types used to provision API keys. */
+  allowApiKeyClientMappers?: boolean;
   accessTokenLifespan?: number;
   ssoSessionIdleTimeout?: number;
   ssoSessionMaxLifespan?: number;

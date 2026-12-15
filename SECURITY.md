@@ -12,11 +12,10 @@ Report privately through GitHub's **[Private vulnerability reporting](https://gi
 (the "Report a vulnerability" button under the repository's **Security** tab).
 This keeps the report confidential until a fix is available.
 
-If Private vulnerability reporting is unavailable to you (for example, the
-button is not shown, or you cannot access it), email
-**security@openshapeforge.example** instead (maintainer: replace with the real
-monitored address before publishing). Do not include exploit details in a
-public issue.
+If the button is missing, sign in to GitHub and use the direct link above.
+For problems accessing the form, contact [GitHub Support](https://support.github.com/)
+about access only. Do not send vulnerability details in public issues or
+support requests.
 
 Please include:
 

@@ -30,7 +30,7 @@
              another surfaces as NoSuchMethodError at first request, not as a build
              failure. `bun run check:keycloak-lockstep` fails the build if the two
              drift. -->
-        <keycloak.version>26.7.3</keycloak.version>
+        <keycloak.version>26.8.2</keycloak.version>
     </properties>
 
     <dependencies>
@@ -38,7 +38,7 @@
             <groupId>org.keycloak</groupId><artifactId>keycloak-themes</artifactId><version>${keycloak.version}</version><scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>org.freemarker</groupId><artifactId>freemarker</artifactId><version>2.3.32</version><scope>test</scope>
+            <groupId>org.freemarker</groupId><artifactId>freemarker</artifactId><version>2.3.35</version><scope>test</scope>
         </dependency>
         <dependency>
             <groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope>

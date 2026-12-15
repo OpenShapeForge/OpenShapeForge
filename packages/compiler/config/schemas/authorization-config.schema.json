@@ -64,6 +64,7 @@
         "editUsernameAllowed": { "type": "boolean" },
         "bruteForceProtected": { "type": "boolean" },
         "organizationsEnabled": { "type": "boolean" },
+        "allowApiKeyClientMappers": { "type": "boolean", "description": "Allow client administrators in this realm to configure the tenant attribute and audience mapper types used by API key provisioning. Off by default." },
         "accessTokenLifespan": { "type": "integer", "minimum": 1 },
         "ssoSessionIdleTimeout": { "type": "integer", "minimum": 1 },
         "ssoSessionMaxLifespan": { "type": "integer", "minimum": 1 },

@@ -1,0 +1,33 @@
+# Reviewed historical false positives only (commit, path, rule and line).
+# Local development settings, test fixtures and Figma file identifiers.
+06913d4c2fcbf52d0107bd14aa2be57231fa268e:apps/api/src/control/__tests__/keycloak-organization-members.unit.test.ts:generic-api-key:258
+12c02a271dce8464095816d6db9ec3f647b14774:apps/api/src/auth/api-key/format.test.ts:stripe-access-token:51
+341fb8a9c08bfa2f5179bd93b8bb6655b9f4e2ac:docker-compose.local.yml:generic-api-key:61
+596cd9976aa306491b92c96885db9ca2210bda08:examples/connectors/afas-profit/afas-profit.test.ts:generic-api-key:33
+db9d3990086edfae64bbaf262e4a1dbebe34049c:examples/plugins/workflow/web/editor/__tests__/process-variables.test.ts:generic-api-key:93
+db9d3990086edfae64bbaf262e4a1dbebe34049c:examples/plugins/workflow/web/editor/__tests__/process-variables.test.ts:generic-api-key:95
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/chat-main.tsx:generic-api-key:108
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/chat-main.tsx:generic-api-key:14
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/chat-main.tsx:generic-api-key:25
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/chat-main.tsx:generic-api-key:272
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/chip.tsx:generic-api-key:19
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/datascreen-relations.tsx:generic-api-key:111
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/datascreen-relations.tsx:generic-api-key:18
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/datascreen-relations.tsx:generic-api-key:233
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/datascreen-relations.tsx:generic-api-key:37
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/datascreen-relations.tsx:generic-api-key:80
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/entity-header.tsx:generic-api-key:158
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/inbox-main.tsx:generic-api-key:20
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/inbox-main.tsx:generic-api-key:92
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/inbox-message-handling/component.tsx:generic-api-key:27
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/inbox-message-handling/types.ts:generic-api-key:9
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/input-chat.tsx:generic-api-key:10
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/input-chat.tsx:generic-api-key:51
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/personas.tsx:generic-api-key:39
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/personas.tsx:generic-api-key:7
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/pickup-dialogue.tsx:generic-api-key:10
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/pickup-dialogue.tsx:generic-api-key:36
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/recipient-timestamp.tsx:generic-api-key:40
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/recipient-timestamp.tsx:generic-api-key:8
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/relation-detail-screen.tsx:generic-api-key:329
+f7ae836be9c0e6cb02da15c5ea5a3174515b5e78:packages/ui/src/components/relation-detail-screen.tsx:generic-api-key:43

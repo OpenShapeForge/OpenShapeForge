@@ -166,3 +166,22 @@ This adds no account links, memberships or permissions.
 The provider registration and Keycloak internals are version-locked to the
 image. Native acceptance must prove both old-account access and refresh after
 switching, as well as ordinary correct-account SSO and unlinked denial.
+
+## Upgrading existing realms to Keycloak 26.8.2
+
+Realm imports bootstrap new realms; they do not update existing ones. Before
+resuming provisioning on an upgraded tenant realm, assign the built-in
+`kc-admin-api` default client scope to the two administrative service clients
+(`openshapeforge-auth-api` and `openshapeforge-apikey-provisioner`). Do not
+assign it as a realm default. Keep the existing administration roles and
+Keycloak's Admin REST audience validation.
+
+The supplied tenant realm opts into `realm.allowApiKeyClientMappers`. For
+existing installations using API key provisioning, review all delegated client
+administrators first: Keycloak applies this policy to **all** of them, not just
+the provisioner. In realm settings, the allowed protocol mapper types for client
+administrators required by this feature are `oidc-usermodel-attribute-mapper`
+and `oidc-audience-mapper`. If that realm-wide delegation is inappropriate,
+leave the setting disabled and do not enable API key provisioning there. The
+control realm and custom realms without the opt-in do not request delegation.
+See the [Keycloak upgrade notes](https://www.keycloak.org/docs/latest/upgrading/).

@@ -104,6 +104,11 @@ jobs:
           cache-from: type=gha,scope=keycloak
           cache-to: type=gha,mode=max,scope=keycloak
 
+      - uses: ./.github/actions/scan-image
+        with:
+          image: openshapeforge-keycloak:ci
+          exceptions: packages/keycloak-spi/.trivyignore.yaml
+
       # Cheap structural check first: if the Maven stage silently produced
       # nothing, the jar would be missing and Keycloak would still start fine
       # without the SPI — a failure mode the health probe alone cannot catch.
@@ -262,19 +267,26 @@ jobs:
             org.opencontainers.image.description=Keycloak with the OpenShapeForge SPI provider
             org.opencontainers.image.licenses=BUSL-1.1
 
-      # Fully cache-hit from the build above; this step exports and pushes.
-      # Separate from the load build because the local docker exporter cannot
-      # carry provenance/SBOM attestations.
-      - name: Push to GHCR
+      # The local Docker exporter cannot carry SBOM and provenance. Stage the
+      # attested index without release tags; verify the runtime before tagging.
+      - name: Stage attested image by digest
+        id: stage
         if: env.PUBLISH == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: packages/keycloak-spi
           file: packages/keycloak-spi/Dockerfile
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
           labels: ${{ steps.meta.outputs.labels }}
           platforms: linux/amd64
           provenance: mode=max
           sbom: true
           cache-from: type=gha,scope=keycloak
+
+      - name: Verify runtime layers and tag the staged index
+        if: env.PUBLISH == 'true'
+        env:
+          SCANNED_IMAGE: openshapeforge-keycloak:ci
+          DIGEST: ${{ steps.stage.outputs.digest }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: bash scripts/tag-scanned-image.sh

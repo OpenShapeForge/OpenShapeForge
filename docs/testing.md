@@ -58,6 +58,13 @@ Only reviewed historical false positives belong in `.gitleaksignore`. Use
 exact commit/path/rule/line fingerprints, never a path-wide exemption or a
 secret value. Report suspected leaks privately and rotate credentials.
 
+For a new false positive, prefer a clearly synthetic fixture that does not
+trigger the rule. A cleanup commit does not erase the original match from the
+PR history. Squash merges also change commit IDs: a PR-only fingerprint will
+not cover a still-matching line in the squash commit. If unavoidable, arrange
+a reviewed follow-up for the new fingerprint immediately after the squash;
+never treat a real credential as a false positive.
+
 Manifest checks intentionally include unfixed advisories. If a fix is not
 available, ask the package owner to review removal, replacement or a vendor
 patch. Keep the finding blocking; do not suppress it with an image exception.
@@ -66,8 +73,10 @@ Each image workflow scans its locally built runtime image before publishing.
 Fixable high and critical findings block publication. The API and sandbox
 verification builds refresh the Debian runtime stage even on a cache hit for
 the Bun install. The sandbox pushes the verified image. API and Keycloak use
-a second build on the same builder to export SBOM and provenance; this relies
-on cache reuse, not a byte-for-byte comparison of the two images.
+a second build to stage an untagged index with SBOM and provenance. Before
+assigning release tags, `scripts/tag-scanned-image.sh` compares the ordered
+runtime layer hashes with the scanned image. The index digest is not expected
+to match the local image ID because of the additional attestations and labels.
 
 Image exceptions require review by the repository code owner, the exact
 affected package and path, justification and expiry. Record review in the PR;

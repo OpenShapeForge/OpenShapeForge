@@ -155,17 +155,16 @@ jobs:
             org.opencontainers.image.description=OpenShapeForge API — generated GraphQL CRUD service with Postgres row-level security
             org.opencontainers.image.licenses=BUSL-1.1
 
-      # Fully cache-hit from the build above; this step just exports and pushes.
-      # provenance/sbom attestations are why this is a separate step — the local
-      # docker exporter used above cannot carry them.
-      - name: Push to GHCR
+      # The local Docker exporter cannot carry SBOM and provenance. Stage the
+      # attested index without release tags; verify the runtime before tagging.
+      - name: Stage attested image by digest
+        id: stage
         if: env.PUBLISH == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: apps/api/Dockerfile
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
           labels: ${{ steps.meta.outputs.labels }}
           platforms: linux/amd64
           # Emulated arm64 would run `bun install` + `bun run generate` under
@@ -174,6 +173,14 @@ jobs:
           provenance: mode=max
           sbom: true
           cache-from: type=gha
+
+      - name: Verify runtime layers and tag the staged index
+        if: env.PUBLISH == 'true'
+        env:
+          SCANNED_IMAGE: openshapeforge-api:ci
+          DIGEST: ${{ steps.stage.outputs.digest }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: bash scripts/tag-scanned-image.sh
 
   script-sandbox:
     name: Verify and publish the script sandbox image

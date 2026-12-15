@@ -3,14 +3,18 @@ set -euo pipefail
 
 readonly SCANNER_VERSION="2.3.8"
 readonly REPOSITORY_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-readonly LOCKFILE="${REPOSITORY_ROOT}/bun.lock"
-readonly SANDBOX_LOCKFILE="${REPOSITORY_ROOT}/deploy/script-sandbox/bun.lock"
-
-for file in "${LOCKFILE}" "${SANDBOX_LOCKFILE}"; do
-  if [[ ! -f "$file" ]]; then
+readonly lockfiles=(bun.lock deploy/script-sandbox/bun.lock)
+if [[ ${1:-} == --list-lockfiles ]]; then
+  printf '%s\n' "${lockfiles[@]}"
+  exit 0
+fi
+lockfile_args=()
+for file in "${lockfiles[@]}"; do
+  if [[ ! -f "${REPOSITORY_ROOT}/$file" ]]; then
     echo "Dependency scan failed: $file does not exist." >&2
     exit 2
   fi
+  lockfile_args+=(--lockfile "${REPOSITORY_ROOT}/$file")
 done
 
 case "$(uname -s):$(uname -m)" in
@@ -81,8 +85,7 @@ fi
 # Gate contract: fail on every known OSV vulnerability, including advisories
 # without a CVSS severity. OSV-Scanner preserves its result/error exit codes.
 exec "${SCANNER_PATH}" scan source \
-  --lockfile "${LOCKFILE}" \
-  --lockfile "${SANDBOX_LOCKFILE}" \
+  "${lockfile_args[@]}" \
   --all-vulns \
   --format table \
   --verbosity info

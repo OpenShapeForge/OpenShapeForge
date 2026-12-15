@@ -16,6 +16,7 @@ public class AccountChoiceCookieTest {
     @Test public void passiveAndOrdinaryRequestsRetainNativeCookieBehavior() {
         for (String prompt : new String[]{"none select_account", "none", "login", "consent"}) {
             var reads = new AtomicInteger();
+            var rootReads = new AtomicInteger();
             var attempts = new AtomicInteger();
             var cookies = (CookieProvider) Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{CookieProvider.class}, (p,m,a) -> {
                 if (m.getName().equals("get")) { reads.incrementAndGet(); return null; }
@@ -29,7 +30,10 @@ public class AccountChoiceCookieTest {
             });
             var roots = (AuthenticationSessionProvider) Proxy.newProxyInstance(getClass().getClassLoader(),
                     new Class[]{AuthenticationSessionProvider.class}, (p,m,a) -> {
-                if (m.getName().equals("getRootAuthenticationSession") && "current-root".equals(a[1])) return root;
+                if (m.getName().equals("getRootAuthenticationSession") && "current-root".equals(a[1])) {
+                    rootReads.incrementAndGet();
+                    return root;
+                }
                 throw new AssertionError("Unexpected authentication session access: " + m.getName());
             });
             var session = (KeycloakSession) Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{KeycloakSession.class}, (p,m,a) -> {
@@ -52,6 +56,7 @@ public class AccountChoiceCookieTest {
             });
             new AccountChoiceCookie().authenticate(context);
             assertEquals(1, reads.get());
+            assertEquals(1, rootReads.get());
             assertEquals(1, attempts.get());
         }
     }

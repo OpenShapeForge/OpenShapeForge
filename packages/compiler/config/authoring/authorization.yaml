@@ -25,6 +25,9 @@ realm:
   editUsernameAllowed: false
   bruteForceProtected: false
   organizationsEnabled: true
+  # Keycloak 26.8.2: delegate only the two mapper types used by API key
+  # provisioning. Applies to every client administrator in this realm.
+  allowApiKeyClientMappers: true
   accessTokenLifespan: 900
   ssoSessionIdleTimeout: 28800
   ssoSessionMaxLifespan: 86400

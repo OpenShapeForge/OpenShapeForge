@@ -412,6 +412,32 @@ function realmFrom(config: AuthorizationConfigFile) {
 }
 
 describe("service-account client role grants", () => {
+  test("only administrative service clients receive Keycloak's Admin REST scope", () => {
+    const config = baseConfig();
+    config.keycloak.clients = [
+      { id: "provisioner", kind: "serviceAccount", serviceAccountClientRoles: { "realm-management": ["manage-clients"] } },
+      { id: "ordinary", kind: "serviceAccount" },
+      { id: "empty", kind: "serviceAccount", serviceAccountClientRoles: { "realm-management": [] } },
+      { id: "resource", kind: "serviceAccount", serviceAccountClientRoles: { "erp-provider": ["reader"] } },
+    ];
+    const realm = JSON.parse(generateKeycloakRealmArtifacts([], config)[0]!.contents);
+    expect(realm.clients.filter((c: any) => c.defaultClientScopes?.includes("kc-admin-api"))
+      .map((c: any) => c.clientId)).toEqual(["provisioner"]);
+    expect(realm.users.find((u: any) => u.serviceAccountClientId === "provisioner").clientRoles)
+      .toEqual({ "realm-management": ["manage-clients"] });
+    expect(realm.attributes?.allowedProtocolMapperTypesForClientAdministrators).toBeUndefined();
+  });
+
+  test("delegated API key mapper types require explicit realm opt-in", () => {
+    const config = baseConfig();
+    config.keycloak.clients = [{ id: "provisioner", kind: "serviceAccount",
+      serviceAccountClientRoles: { "realm-management": ["manage-clients"] } }];
+    config.realm!.allowApiKeyClientMappers = true;
+    const realm = JSON.parse(generateKeycloakRealmArtifacts([], config)[0]!.contents);
+    expect(realm.attributes.allowedProtocolMapperTypesForClientAdministrators)
+      .toBe("oidc-usermodel-attribute-mapper,oidc-audience-mapper");
+  });
+
   test("projects one tenant-bound automatic identity with explicit roles, not employee claims", () => {
     const config = baseConfig();
     config.keycloak.clients = [{ id: "automatic-org", kind: "serviceAccount", secret: "local-test",

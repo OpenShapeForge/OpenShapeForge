@@ -9,6 +9,8 @@ import org.keycloak.authentication.AuthenticationFlowContext;
 import org.keycloak.cookie.CookieProvider;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.sessions.AuthenticationSessionModel;
+import org.keycloak.sessions.AuthenticationSessionProvider;
+import org.keycloak.sessions.RootAuthenticationSessionModel;
 
 public class AccountChoiceCookieTest {
     @Test public void passiveAndOrdinaryRequestsRetainNativeCookieBehavior() {
@@ -19,11 +21,24 @@ public class AccountChoiceCookieTest {
                 if (m.getName().equals("get")) { reads.incrementAndGet(); return null; }
                 throw new AssertionError("A passive or ordinary request must not change SSO cookies");
             });
+            // Keycloak 26.8 checks that the current root survived the cookie lookup.
+            var root = (RootAuthenticationSessionModel) Proxy.newProxyInstance(getClass().getClassLoader(),
+                    new Class[]{RootAuthenticationSessionModel.class}, (p,m,a) -> {
+                if (m.getName().equals("getId")) return "current-root";
+                throw new AssertionError("Unexpected root access: " + m.getName());
+            });
+            var roots = (AuthenticationSessionProvider) Proxy.newProxyInstance(getClass().getClassLoader(),
+                    new Class[]{AuthenticationSessionProvider.class}, (p,m,a) -> {
+                if (m.getName().equals("getRootAuthenticationSession") && "current-root".equals(a[1])) return root;
+                throw new AssertionError("Unexpected authentication session access: " + m.getName());
+            });
             var session = (KeycloakSession) Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{KeycloakSession.class}, (p,m,a) -> {
                 if (m.getName().equals("getProvider") && a[0] == CookieProvider.class) return cookies;
+                if (m.getName().equals("authenticationSessions")) return roots;
                 throw new AssertionError("Must not recreate or remove sessions on a passive or ordinary request");
             });
             var auth = (AuthenticationSessionModel) Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{AuthenticationSessionModel.class}, (p,m,a) -> switch(m.getName()) {
+                case "getParentSession" -> root;
                 case "getProtocol" -> "openid-connect";
                 case "getClientNote" -> prompt;
                 default -> null;

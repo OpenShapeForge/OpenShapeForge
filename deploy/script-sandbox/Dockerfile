@@ -15,6 +15,11 @@ COPY deploy/script-sandbox/package.json deploy/script-sandbox/bun.lock ./
 RUN bun install --production --frozen-lockfile
 
 FROM oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS runtime
+# Refresh security fixes not yet included in the pinned Bun base.
+RUN apt-get update -o APT::Update::Error-Mode=any \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --only-upgrade \
+      apt libapt-pkg7.0 libc-bin libc6 libssl3t64 libzstd1 openssl openssl-provider-legacy zlib1g \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /opt/sandbox
 COPY --from=deps /opt/sandbox/node_modules ./node_modules
 COPY apps/api/src/script-sandbox/channel.ts apps/api/src/script-sandbox/local-channel.ts \

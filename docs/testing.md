@@ -17,7 +17,7 @@ bun run test:e2e                # manifest-driven GraphQL e2e suite (needs Postg
 bun run test:e2e:report         # same suite + HTML report
 bun run --cwd apps/api test:migrations   # migrator vs throwaway scratch DBs
 bun run test:perf               # k6 load suite (needs k6 + a running API)
-bun run scan:dependencies       # OSV-Scanner scan of the root bun.lock
+bun run scan:dependencies       # OSV-Scanner scan of both Bun lockfiles
 ```
 
 **`check:ts-nocheck`** (`scripts/check-ts-nocheck-baseline.mjs`) is an
@@ -31,7 +31,8 @@ entry in the same change, so the baseline only shrinks.
 ## Dependency vulnerability scan
 
 `bun run scan:dependencies` runs the pinned OSV-Scanner `2.3.8` binary against
-the repository's root `bun.lock`, including the complete Bun workspace graph.
+the root `bun.lock` (the complete workspace graph) and the separate
+`deploy/script-sandbox/bun.lock`. Missing lockfiles fail the check.
 The wrapper downloads the platform-specific release only after verifying its
 SHA-256 checksum, then prints the package, version, advisory, CVSS, source, and
 fixed-version fields when findings exist. It uses the OSV database over HTTPS
@@ -48,6 +49,20 @@ a CVSS severity (`--all-vulns`). Exit codes are preserved from OSV-Scanner:
 The scan must be run against the current lockfile before dependency changes are
 merged. OSV-Scanner's `bun.lock` support is the reason this gate does not use
 `bun pm scan`.
+
+The required dependency check also scans Maven manifests with Trivy (high
+and critical) and runs Gitleaks 8.30.1 on the full history reachable from
+`HEAD`. Reproduce the latter in a full checkout with
+`gitleaks git . --log-opts=HEAD --redact=100 --ignore-gitleaks-allow`.
+Only reviewed historical false positives belong in `.gitleaksignore`. Use
+exact commit/path/rule/line fingerprints, never a path-wide exemption or a
+secret value. Report suspected leaks privately and rotate credentials.
+
+Each image workflow scans its locally built runtime image before publishing.
+Fixable high and critical findings block publication. Any exception requires
+code-owner review, the exact affected package and path, a justification and
+an expiry in an image-specific Trivy YAML file. Revisit these on every base
+image bump. No lockfile or secret exception follows from an image exception.
 
 **`check:generated`** (`scripts/check-generated-artifacts.mjs`):
 

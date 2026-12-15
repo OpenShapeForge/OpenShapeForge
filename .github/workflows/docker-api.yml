@@ -88,6 +88,10 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - uses: ./.github/actions/scan-image
+        with:
+          image: openshapeforge-api:ci
+
       # Prove the image actually boots and serves /api/health. NODE_ENV is
       # development because production mode deliberately refuses to start
       # without a pinned bearer audience and a strong internal context secret
@@ -180,6 +184,10 @@ jobs:
           persist-credentials: false
       - name: Verify the isolated runner
         run: bash deploy/script-sandbox/verify.sh
+
+      - uses: ./.github/actions/scan-image
+        with:
+          image: openshapeforge-script-sandbox:verify
       - name: Log in to GHCR
         if: env.PUBLISH == 'true'
         uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0

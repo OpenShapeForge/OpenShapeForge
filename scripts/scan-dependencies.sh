@@ -4,11 +4,14 @@ set -euo pipefail
 readonly SCANNER_VERSION="2.3.8"
 readonly REPOSITORY_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly LOCKFILE="${REPOSITORY_ROOT}/bun.lock"
+readonly SANDBOX_LOCKFILE="${REPOSITORY_ROOT}/deploy/script-sandbox/bun.lock"
 
-if [[ ! -f "${LOCKFILE}" ]]; then
-  echo "Dependency scan failed: ${LOCKFILE} does not exist." >&2
-  exit 2
-fi
+for file in "${LOCKFILE}" "${SANDBOX_LOCKFILE}"; do
+  if [[ ! -f "$file" ]]; then
+    echo "Dependency scan failed: $file does not exist." >&2
+    exit 2
+  fi
+done
 
 case "$(uname -s):$(uname -m)" in
   Darwin:arm64)
@@ -79,6 +82,7 @@ fi
 # without a CVSS severity. OSV-Scanner preserves its result/error exit codes.
 exec "${SCANNER_PATH}" scan source \
   --lockfile "${LOCKFILE}" \
+  --lockfile "${SANDBOX_LOCKFILE}" \
   --all-vulns \
   --format table \
   --verbosity info

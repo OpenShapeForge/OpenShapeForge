@@ -1,0 +1,10 @@
+# Review on every Keycloak update. Do not replace individual Quarkus runtime
+# jars outside the vendor build. No exception applies to our SPI or providers.
+vulnerabilities:
+  - id: CVE-2026-102554
+    paths:
+      - opt/keycloak/lib/lib/main/com.google.guava.guava-33.6.0-jre.jar
+    purls:
+      - pkg:maven/com.google.guava/guava@33.6.0-jre
+    expired_at: 2027-01-15
+    statement: Keycloak 26.8.2 is the newest upstream release. Remove this exception with the patched vendor image.

@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+// SPDX-License-Identifier: BUSL-1.1
 /**
  * One-off, idempotent rewrite of authoring YAML to the Figma-named component
  * catalog (battery-ds-ai docs/cutover/compiler-catalog-proposal.md, decisions

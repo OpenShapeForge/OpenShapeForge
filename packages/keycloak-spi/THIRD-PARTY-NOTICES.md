@@ -15,7 +15,7 @@ their pins are machine-checked by `bun run check:keycloak-lockstep` against
 - SHA-512: `04949c18bd2819f6134f7a8fdf446e471036241c537d451e7bf1c627d8eefb1f72374d238bf0037155e725531c587065cfabf1c3f0b7f0df86fb7138effd6bba`
 - License: **Apache-2.0** — full text below.
 - Compatibility: extension releases `>= 1.17.0` target Keycloak `>= 26.5.0`;
-  reviewed against the image's Keycloak 26.7.3 on 2026-09-15.
+  reviewed against the image's Keycloak 26.8.2 on 2026-12-15.
 - Role: registers the `apple` identity-provider factory (Sign in with Apple).
   Dormant until a realm authors `providerId: apple`; see
   [docs/identity-providers.md](../../docs/identity-providers.md).
@@ -285,6 +285,6 @@ Apache License
    limitations under the License.
 ```
 
-The template rendering tests use FreeMarker 2.3.32 (Apache-2.0), the same
-version declared by the pinned Keycloak 26.7.3 parent. This is a test-only
+The template rendering tests use FreeMarker 2.3.35 (Apache-2.0), the same
+version declared by the pinned Keycloak 26.8.2 parent. This is a test-only
 dependency and adds no library to the runtime image.

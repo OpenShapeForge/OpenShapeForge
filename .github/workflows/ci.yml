@@ -517,37 +517,41 @@ jobs:
           src/connectors/__tests__/dispatch.e2e.test.ts
           src/connectors/__tests__/service.e2e.test.ts
 
-  # Software-composition analysis (issue #105). The other jobs prove the code
-  # builds and behaves; nothing here proves its dependencies are free of known
-  # CVEs. One Trivy filesystem scan covers all three dependency trees at once:
-  # bun.lock (JS), packages/keycloak-spi/pom.xml (Java), and the two Dockerfiles
-  # (base images). SBOM + provenance attestations for the *published* images are
-  # already emitted by docker-api.yml / docker-keycloak.yml, so this closes the
-  # remaining half of #105.
+  # Preserve the protected check name. Scan history without printing findings;
+  # dependency checks must still run if a previous scanner reports a failure.
   scan:
     name: Dependency and secret scan (Trivy)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
-      # exit-code 0 => reports without failing the build. A CVE disclosed
-      # upstream is not something a PR author can fix, so blocking on it would
-      # wedge unrelated work. To promote this to a hard gate: set exit-code to
-      # "1" and add "Dependency and secret scan (Trivy)" to
-      # required_status_checks in scripts/github/protect-main.ruleset.json.
-      #
-      # ignore-unfixed drops advisories with no released patch — the same
-      # rationale: nothing actionable in a PR.
-      - name: Trivy filesystem scan
+      - name: Scan reachable history for secrets
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 --proto '=https' \
+            -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gitleaks" git . --log-opts=HEAD --redact=100 --ignore-gitleaks-allow
+
+      - name: Check both Bun lockfiles against OSV
+        if: ${{ !cancelled() }}
+        run: bash scripts/scan-dependencies.sh
+
+      - name: Check dependency manifests including Maven
+        if: ${{ !cancelled() }}
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
+          version: v0.77.0
           scan-type: fs
           scan-ref: .
-          scanners: vuln,secret
+          scanners: vuln
           severity: CRITICAL,HIGH
-          ignore-unfixed: true
-          exit-code: "0"
-          format: table
+          exit-code: "1"
 
 # The full GraphQL e2e suite (apps/api test:e2e) additionally needs a running
 # Keycloak issuer to mint bearer tokens for the transport-auth flows, so it runs

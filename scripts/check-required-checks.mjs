@@ -32,6 +32,8 @@ const WORKFLOW_DIR = ".github/workflows";
 // deleted together. A two-way name comparison cannot detect that coordinated
 // omission because both sides still agree on the smaller set.
 const SECURITY_CRITICAL_REQUIRED_CONTEXTS = [
+  "Dependency and secret scan (Trivy)",
+  "Verify and publish the script sandbox image",
   "API e2e (GraphQL, REST, MCP)",
   "Browser e2e (apps/web)",
 ];

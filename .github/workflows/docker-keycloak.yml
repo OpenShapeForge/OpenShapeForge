@@ -104,6 +104,11 @@ jobs:
           cache-from: type=gha,scope=keycloak
           cache-to: type=gha,mode=max,scope=keycloak
 
+      - uses: ./.github/actions/scan-image
+        with:
+          image: openshapeforge-keycloak:ci
+          exceptions: packages/keycloak-spi/.trivyignore.yaml
+
       # Cheap structural check first: if the Maven stage silently produced
       # nothing, the jar would be missing and Keycloak would still start fine
       # without the SPI — a failure mode the health probe alone cannot catch.

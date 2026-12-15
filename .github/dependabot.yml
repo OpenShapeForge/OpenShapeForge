@@ -1,8 +1,10 @@
 version: 2
 updates:
-  # Bun workspace (apps/*, packages/*, examples/plugins/*) — root lockfile
+  # Workspace and isolated sandbox lockfiles
   - package-ecosystem: "bun"
-    directory: "/"
+    directories:
+      - "/"
+      - "/deploy/script-sandbox"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -18,6 +20,7 @@ updates:
   - package-ecosystem: "docker"
     directories:
       - "/apps/api"
+      - "/deploy/script-sandbox"
       - "/packages/keycloak-spi"
     schedule:
       interval: "weekly"

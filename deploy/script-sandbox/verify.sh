@@ -17,7 +17,8 @@ trap cleanup EXIT
 check() { if ! "$@"; then echo "FAIL: $*" >&2; exit 1; fi; }
 inspect() { docker inspect -f "$1" "$name"; }
 
-docker build -f deploy/script-sandbox/Dockerfile -t "$image" .
+# Refresh Debian fixes without discarding the isolated Bun dependency layer.
+docker build --no-cache-filter runtime -f deploy/script-sandbox/Dockerfile -t "$image" .
 deploy/script-sandbox/run.sh "$image" "$name" "$volume" >/dev/null
 
 # Controls applied from outside.

@@ -13,6 +13,7 @@
   "//overrides": [
     "These entries lift transitive pins that carry fixed CVEs.",
     "postcss and sharp keep the Next.js dependency tree on fixed releases.",
+    "brace-expansion, fast-uri, hono and nanoid constrain transitive versions.",
     "cross-spawn, minimatch and protobufjs protect the MCP, compiler and",
     "telemetry dependency trees respectively.",
     "fastify is pinned across workspaces so adapter types agree.",

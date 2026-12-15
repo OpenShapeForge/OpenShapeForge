@@ -58,11 +58,24 @@ Only reviewed historical false positives belong in `.gitleaksignore`. Use
 exact commit/path/rule/line fingerprints, never a path-wide exemption or a
 secret value. Report suspected leaks privately and rotate credentials.
 
+Manifest checks intentionally include unfixed advisories. If a fix is not
+available, ask the package owner to review removal, replacement or a vendor
+patch. Keep the finding blocking; do not suppress it with an image exception.
+
 Each image workflow scans its locally built runtime image before publishing.
-Fixable high and critical findings block publication. Any exception requires
-code-owner review, the exact affected package and path, a justification and
-an expiry in an image-specific Trivy YAML file. Revisit these on every base
-image bump. No lockfile or secret exception follows from an image exception.
+Fixable high and critical findings block publication. The API and sandbox
+verification builds refresh the Debian runtime stage even on a cache hit for
+the Bun install. The sandbox pushes the verified image. API and Keycloak use
+a second build on the same builder to export SBOM and provenance; this relies
+on cache reuse, not a byte-for-byte comparison of the two images.
+
+Image exceptions require review by the repository code owner, the exact
+affected package and path, justification and expiry. Record review in the PR;
+check live protections separately from the checked-in ruleset. The Keycloak
+image maintainer must revisit the [Guava exception](../packages/keycloak-spi/.trivyignore.yaml)
+on each base update and before expiry, and remove it when the vendor ships a
+fix. Do not silently renew it. No lockfile or secret exception follows from
+an image exception.
 
 **`check:generated`** (`scripts/check-generated-artifacts.mjs`):
 

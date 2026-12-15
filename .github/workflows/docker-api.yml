@@ -84,6 +84,9 @@ jobs:
           context: .
           file: apps/api/Dockerfile
           load: true
+          # Refresh Debian fixes on every run, even with an unchanged Bun digest.
+          # Keep the builder cache and reuse the refreshed layer for the push.
+          no-cache-filters: runtime
           tags: openshapeforge-api:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max

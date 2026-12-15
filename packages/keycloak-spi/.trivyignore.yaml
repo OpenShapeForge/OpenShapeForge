@@ -1,3 +1,4 @@
+# Owner: Keycloak image maintainer. Review: PR #936.
 # Review on every Keycloak update. Do not replace individual Quarkus runtime
 # jars outside the vendor build. No exception applies to our SPI or providers.
 vulnerabilities:

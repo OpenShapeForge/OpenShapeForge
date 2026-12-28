@@ -19,7 +19,7 @@
 # ecosystem (.github/dependabot.yml) bumps the tag and the digest together.
 
 # --- builder: install workspace deps + generate artifacts --------------------
-FROM oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS builder
+FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS builder
 WORKDIR /app
 # Dependency installation only changes when a workspace manifest or lockfile
 # changes. Source edits can reuse this layer without re-downloading packages.
@@ -30,7 +30,7 @@ COPY . .
 RUN bun run generate
 
 # --- runtime -----------------------------------------------------------------
-FROM oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS runtime
+FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS runtime
 ENV NODE_ENV=production \
     PORT=3001 \
     HOST=0.0.0.0

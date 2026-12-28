@@ -31,7 +31,7 @@ RUN mvn dependency:go-offline -B
 COPY src ./src
 RUN mvn package -B -DskipTests
 
-FROM quay.io/keycloak/keycloak:26.7.3@sha256:29be7252db0a106f1cd2ac17b9a56ff2668073da645638a38b9fc67deeb2d6c4
+FROM quay.io/keycloak/keycloak:26.8.4-2@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
 # Two separate jars on purpose: the OSF SPI is first-party code built above; the
 # Apple provider is a verified third-party release. Neither is repackaged into
 # the other, so each can be upgraded, audited and removed on its own.
